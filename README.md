@@ -130,7 +130,7 @@ dotnet ef database drop -f -p src/ElektronikSatis.DataAccess -s src/ElektronikSa
 | Yönetici | Ad: `Mehmet` · Soyad: `Demir` | `Yonetici123!` | **Pasif** → giriş reddedilir |
 | Admin | Kullanıcı adı: `admin` | `Admin123!` | Yöneticileri de yönetebilir |
 
->[!INFO]
+> [!NOTE]
 > Panele girdikten sonra işlem yapmak için üst bardaki **Token al** butonuna basın.
 
 ---
@@ -354,7 +354,7 @@ Diğer: **PRG deseni** + TempData ile Toastr, exception yerine `Sonuc<T>` ile i�
 |---|---|
 | `ElektronikSatis.slnx` | Çözüm dosyası; dört projeyi bir arada açar |
 | `README.md` | Bu doküman |
-| `calude.md` | Projenin ilk gereksinim / şartname dosyası |
+| `claude.md` | Projenin ilk gereksinim / şartname dosyası |
 | `.gitignore` | `bin/`, `obj/`, kullanıcı yüklemeleri (`wwwroot/uploads/`) gibi dosyaları dışarıda tutar |
 | `docs/screenshots/` | README'deki ekran görüntüleri |
 | `tools/urun-gorselleri/uret.py` | 25 demo ürün görselini (SVG) üreten betik |
