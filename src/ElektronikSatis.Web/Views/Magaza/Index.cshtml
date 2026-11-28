@@ -1,0 +1,102 @@
+@model MagazaVm
+@{
+    ViewData["Title"] = "Mağaza";
+    var f = Model.Filtre;
+    var seciliKategori = Model.Kategoriler.FirstOrDefault(k => k.Id == f.KategoriId);
+    var siralamalar = new Dictionary<string, string>
+    {
+        ["yeni"] = "En yeniler",
+        ["fiyat-artan"] = "Fiyat: Düşükten yükseğe",
+        ["fiyat-azalan"] = "Fiyat: Yüksekten düşüğe",
+        ["ad"] = "İsme göre (A-Z)"
+    };
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item @(seciliKategori is null ? "active" : "")"><a asp-action="Index">Mağaza</a></li>
+            @if (seciliKategori is not null) { <li class="breadcrumb-item active">@seciliKategori.KategoriAd</li> }
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">@(seciliKategori?.KategoriAd ?? "Tüm Ürünler")</h1>
+            <p class="text-secondary mb-0">
+                @Model.Urunler.ToplamKayit ürün listeleniyor
+                @if (!string.IsNullOrWhiteSpace(f.Arama)) { <span>· "<strong>@f.Arama</strong>" için sonuçlar</span> }
+            </p>
+        </div>
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="KategoriId" value="@f.KategoriId" />
+            <input type="hidden" name="Arama" value="@f.Arama" />
+            <input type="hidden" name="Marka" value="@f.Marka" />
+            <label class="small text-secondary text-nowrap d-none d-sm-block" for="siralama">Sırala</label>
+            <select id="siralama" name="Siralama" class="form-select" onchange="this.form.submit()">
+                @foreach (var s in siralamalar)
+                {
+                    <option value="@s.Key" selected="@(s.Key == (f.Siralama ?? "yeni"))">@s.Value</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <button class="btn btn-light w-100 d-lg-none mb-2" data-bs-toggle="collapse" data-bs-target="#filtreler">
+                <i class="bi bi-funnel me-1"></i> Filtreler
+            </button>
+            <div class="collapse d-lg-block" id="filtreler">
+                <div class="kart filtre-kart">
+                    <div class="kart-govde">
+                        <h6 class="text-uppercase small fw-bold text-secondary mb-2">Kategoriler</h6>
+                        <nav class="filtre-liste mb-4">
+                            <a asp-action="Index" asp-route-Arama="@f.Arama" class="@(f.KategoriId is null ? "active" : "")">
+                                Tümü <span class="sayi">@Model.Kategoriler.Sum(k => k.UrunSayisi)</span>
+                            </a>
+                            @foreach (var k in Model.Kategoriler)
+                            {
+                                <a asp-action="Index" asp-route-KategoriId="@k.Id" asp-route-Arama="@f.Arama" class="@(f.KategoriId == k.Id ? "active" : "")">
+                                    @k.KategoriAd <span class="sayi">@k.UrunSayisi</span>
+                                </a>
+                            }
+                        </nav>
+                        <h6 class="text-uppercase small fw-bold text-secondary mb-2">Markalar</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-action="Index" asp-route-KategoriId="@f.KategoriId" asp-route-Arama="@f.Arama"
+                               class="btn btn-sm @(string.IsNullOrEmpty(f.Marka) ? "btn-primary" : "btn-light")">Tümü</a>
+                            @foreach (var m in Model.Markalar)
+                            {
+                                <a asp-action="Index" asp-route-KategoriId="@f.KategoriId" asp-route-Arama="@f.Arama" asp-route-Marka="@m"
+                                   class="btn btn-sm @(f.Marka == m ? "btn-primary" : "btn-light")">@m</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            @if (Model.Urunler.Kayitlar.Count == 0)
+            {
+                <div class="kart bos-durum">
+                    <div class="bos-ikon"><i class="bi bi-search"></i></div>
+                    <h4>Ürün bulunamadı</h4>
+                    <p class="text-secondary">Arama kriterlerinizi değiştirerek tekrar deneyin.</p>
+                    <a asp-action="Index" class="btn btn-primary">Filtreleri temizle</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3 g-lg-4 row-cols-2 row-cols-md-3">
+                    @foreach (var u in Model.Urunler.Kayitlar)
+                    {
+                        <div class="col"><partial name="_UrunKart" model="u" /></div>
+                    }
+                </div>
+                <partial name="_Sayfalama" model="(Model.Urunler.Sayfa, Model.Urunler.ToplamSayfa)" />
+            }
+        </div>
+    </div>
+</div>

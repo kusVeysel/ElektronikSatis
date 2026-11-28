@@ -1,0 +1,91 @@
+@model IReadOnlyList<KategoriDto>
+@{
+    ViewData["Title"] = "Kategoriler";
+    ViewData["AltBaslik"] = $"{Model.Count} kategori · {Model.Count(k => k.AktifMi)} aktif";
+}
+
+@section UstAksiyonlar {
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kategoriModal" data-kategori-yeni>
+        <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline"> Yeni Kategori</span>
+    </button>
+}
+
+<div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xxl-3">
+    @foreach (var k in Model)
+    {
+        var (ikon, tema) = Format.KategoriGorunumu(k.KategoriAd);
+        <div class="col">
+            <div class="kart h-100 aktiflik-kapsayici @(k.AktifMi ? "" : "satir-pasif")" data-satir>
+                <div class="kart-govde d-flex gap-3">
+                    <div class="urun-gorsel kucuk @tema"><i class="bi @ikon"></i></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="min-w-0">
+                                <h6 class="fw-bold mb-1 text-truncate">@k.KategoriAd</h6>
+                                <small class="text-secondary">@k.UrunSayisi ürün</small>
+                            </div>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch" checked="@k.AktifMi"
+                                       data-aktiflik-url="@Url.Action("AktiflikDegistir", new { id = k.Id })" aria-label="Aktif / pasif" />
+                            </div>
+                        </div>
+                        <p class="small text-secondary my-2">@(k.Aciklama ?? "Açıklama yok")</p>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#kategoriModal"
+                                    data-kategori-id="@k.Id" data-kategori-ad="@k.KategoriAd" data-kategori-aciklama="@k.Aciklama" data-kategori-aktif="@k.AktifMi.ToString().ToLower()">
+                                <i class="bi bi-pencil"></i> Düzenle
+                            </button>
+                            <a class="btn btn-sm btn-light" asp-controller="Urunler" asp-action="Index" asp-route-KategoriId="@k.Id"><i class="bi bi-box-seam"></i> Ürünler</a>
+                            <button class="btn btn-sm btn-light text-danger ms-auto" data-sil-url="@Url.Action("Sil", new { id = k.Id })" data-sil-ad="@k.KategoriAd" aria-label="Sil"><i class="bi bi-trash3"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="kategoriModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Kaydet" method="post">
+            <input type="hidden" name="id" id="kategoriId" />
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="kategoriModalBaslik">Yeni Kategori</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label" for="KategoriAd">Kategori Adı</label>
+                    <input class="form-control" id="KategoriAd" name="KategoriAd" maxlength="100" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Aciklama">Açıklama</label>
+                    <textarea class="form-control" id="Aciklama" name="Aciklama" rows="3" maxlength="250"></textarea>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="AktifMi" name="AktifMi" value="true" checked />
+                    <input type="hidden" name="AktifMi" value="false" />
+                    <label class="form-check-label" for="AktifMi">Aktif</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#kategoriModal").on("show.bs.modal", function (e) {
+            const $b = $(e.relatedTarget);
+            const yeni = !$b.data("kategori-id");
+            $("#kategoriModalBaslik").text(yeni ? "Yeni Kategori" : "Kategoriyi Düzenle");
+            $("#kategoriId").val(yeni ? "" : $b.data("kategori-id"));
+            $("#KategoriAd").val(yeni ? "" : $b.data("kategori-ad"));
+            $("#Aciklama").val(yeni ? "" : ($b.data("kategori-aciklama") || ""));
+            $("#AktifMi").prop("checked", yeni ? true : $b.data("kategori-aktif") === true);
+        }).on("shown.bs.modal", () => $("#KategoriAd").trigger("focus"));
+    </script>
+}

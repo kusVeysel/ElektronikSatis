@@ -1,0 +1,94 @@
+@model UrunSayfasiVm
+@{
+    var u = Model.Urun;
+    ViewData["Title"] = u.UrunAd;
+    var alinabilir = Math.Max(0, Math.Min(u.StokAdedi, 10) - Model.SepettekiAdet);
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Mağaza</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-KategoriId="@u.KategoriId">@u.KategoriAd</a></li>
+            <li class="breadcrumb-item active text-truncate" style="max-width:200px">@u.UrunAd</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-6">
+            <partial name="_UrunGorsel" model='(u.GorselUrl, u.KategoriAd, u.UrunAd, "urun-detay-gorsel")' />
+        </div>
+        <div class="col-lg-6">
+            <span class="rozet-yumusak rozet-mor mb-2">@u.KategoriAd</span>
+            <h1 class="h2 mt-2 mb-1">@u.UrunAd</h1>
+            <p class="text-secondary mb-3">@u.Marka @(u.Model is null ? "" : $"· Model: {u.Model}")</p>
+
+            <div class="fiyat-buyuk mb-1">@Format.Para(u.Fiyat)</div>
+            <p class="small text-secondary mb-4">KDV dahil · @(u.Fiyat >= SepetVm.UcretsizKargoLimiti ? "Ücretsiz kargo" : "Kargo ücreti sepette hesaplanır")</p>
+
+            <div class="mb-4">
+                @if (u.StokAdedi == 0)
+                {
+                    <span class="rozet-yumusak rozet-tehlike"><i class="bi bi-x-circle"></i> Stokta yok</span>
+                }
+                else if (u.StokAdedi <= 5)
+                {
+                    <span class="rozet-yumusak rozet-uyari"><i class="bi bi-exclamation-circle"></i> Son @u.StokAdedi ürün — acele edin!</span>
+                }
+                else
+                {
+                    <span class="rozet-yumusak rozet-basari"><i class="bi bi-check-circle"></i> Stokta · Hemen kargoda</span>
+                }
+                @if (Model.SepettekiAdet > 0)
+                {
+                    <span class="rozet-yumusak rozet-notr ms-1"><i class="bi bi-bag-check"></i> Sepetinizde @Model.SepettekiAdet adet</span>
+                }
+            </div>
+
+            @if (alinabilir > 0)
+            {
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <div class="adet-secici">
+                        <button type="button" data-adet-degistir="-1" aria-label="Azalt"><i class="bi bi-dash"></i></button>
+                        <input id="adet" type="number" value="1" min="1" max="@alinabilir" aria-label="Adet" />
+                        <button type="button" data-adet-degistir="1" aria-label="Arttır"><i class="bi bi-plus"></i></button>
+                    </div>
+                    <button type="button" class="btn btn-gradient btn-lg flex-grow-1" data-sepete-ekle="@u.Id" data-adet-kaynak="#adet">
+                        <i class="bi bi-bag-plus me-1"></i> Sepete Ekle
+                    </button>
+                </div>
+            }
+            else if (u.StokAdedi > 0)
+            {
+                <div class="alert alert-light border mb-4"><i class="bi bi-info-circle me-1"></i> Bu üründen alabileceğiniz azami adet sepetinizde.</div>
+            }
+
+            <div class="kart">
+                <div class="kart-govde">
+                    <h6 class="fw-bold mb-2">Ürün Açıklaması</h6>
+                    <p class="text-secondary mb-3">@(u.Aciklama ?? "Bu ürün için açıklama bulunmuyor.")</p>
+                    <dl class="row ozellik-tablo small mb-0">
+                        <dt class="col-5">Marka</dt><dd class="col-7">@u.Marka</dd>
+                        <dt class="col-5">Model</dt><dd class="col-7">@(u.Model ?? "-")</dd>
+                        <dt class="col-5">Kategori</dt><dd class="col-7">@u.KategoriAd</dd>
+                        <dt class="col-5">Garanti</dt><dd class="col-7 mb-0">2 yıl</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Benzerler.Count > 0)
+    {
+        <section class="mt-5">
+            <div class="bolum-baslik"><div><h2>Benzer Ürünler</h2><p>@u.KategoriAd kategorisinden</p></div></div>
+            <div class="row g-3 g-lg-4 row-cols-2 row-cols-md-4">
+                @foreach (var b in Model.Benzerler)
+                {
+                    <div class="col"><partial name="_UrunKart" model="b" /></div>
+                }
+            </div>
+        </section>
+    }
+</div>

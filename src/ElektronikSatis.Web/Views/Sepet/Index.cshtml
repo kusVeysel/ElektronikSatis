@@ -1,0 +1,96 @@
+@model SepetVm
+@{
+    ViewData["Title"] = "Sepetim";
+    var kalan = SepetVm.UcretsizKargoLimiti - Model.AraToplam;
+    var oran = Math.Min(100, Model.AraToplam / SepetVm.UcretsizKargoLimiti * 100);
+}
+
+<div class="container py-4">
+    <h1 class="h2 mb-4">Sepetim @if (!Model.BosMu) { <span class="text-secondary fs-5 fw-medium">(@Model.ToplamAdet ürün)</span> }</h1>
+
+    @if (Model.BosMu)
+    {
+        <div class="kart bos-durum">
+            <div class="bos-ikon"><i class="bi bi-bag"></i></div>
+            <h4>Sepetiniz boş</h4>
+            <p class="text-secondary">Binlerce teknoloji ürünü sizi bekliyor.</p>
+            <a class="btn btn-primary px-4" asp-controller="Magaza" asp-action="Index">Alışverişe başla</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="kart">
+                    <div class="kart-govde py-2">
+                        @foreach (var s in Model.Satirlar)
+                        {
+                            <div class="sepet-satir">
+                                <a asp-controller="Magaza" asp-action="Urun" asp-route-id="@s.Urun.Id">
+                                    <partial name="_UrunGorsel" model="(s.Urun.GorselUrl, s.Urun.KategoriAd, s.Urun.UrunAd, string.Empty)" />
+                                </a>
+                                <div class="flex-grow-1 min-w-0">
+                                    <small class="text-primary fw-bold text-uppercase">@s.Urun.Marka</small>
+                                    <a class="d-block fw-semibold text-reset text-truncate" asp-controller="Magaza" asp-action="Urun" asp-route-id="@s.Urun.Id">@s.Urun.UrunAd</a>
+                                    <small class="text-secondary">Birim: @Format.Para(s.Urun.Fiyat)</small>
+                                    @if (s.StokYetersiz)
+                                    {
+                                        <div class="small text-danger fw-semibold"><i class="bi bi-exclamation-triangle"></i> Stokta yalnızca @s.Urun.StokAdedi adet var</div>
+                                    }
+                                </div>
+                                <form asp-action="Guncelle" method="post" class="d-flex align-items-center">
+                                    <input type="hidden" name="urunId" value="@s.Urun.Id" />
+                                    <div class="adet-secici kucuk">
+                                        <button type="button" data-adet-degistir="-1" aria-label="Azalt"><i class="bi bi-dash"></i></button>
+                                        <input type="number" name="adet" value="@s.Adet" min="0" max="@Math.Min(10, s.Urun.StokAdedi)" onchange="this.form.submit()" aria-label="Adet" />
+                                        <button type="button" data-adet-degistir="1" aria-label="Arttır"><i class="bi bi-plus"></i></button>
+                                    </div>
+                                </form>
+                                <div class="text-end" style="min-width:110px">
+                                    <div class="fw-bold">@Format.Para(s.AraToplam)</div>
+                                    <form asp-action="Sil" method="post" class="d-inline">
+                                        <input type="hidden" name="urunId" value="@s.Urun.Id" />
+                                        <button class="btn btn-link btn-sm text-danger p-0 text-decoration-none"><i class="bi bi-trash3"></i> Kaldır</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <a class="btn btn-light" asp-controller="Magaza" asp-action="Index"><i class="bi bi-arrow-left"></i> Alışverişe devam et</a>
+                    <form asp-action="Temizle" method="post" data-onay="Sepetinizdeki tüm ürünler kaldırılacak." data-onay-baslik="Sepet boşaltılsın mı?"
+                          data-onay-buton="Boşalt" data-onay-tur="danger" data-onay-ikon="bi-trash3">
+                        <button class="btn btn-link text-danger text-decoration-none">Sepeti boşalt</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="kart" style="position:sticky;top:90px">
+                    <div class="kart-govde">
+                        <h5 class="fw-bold mb-3">Sipariş Özeti</h5>
+                        @if (kalan > 0)
+                        {
+                            <div class="small mb-2"><strong>@Format.Para(kalan)</strong> daha ekleyin, kargo bedava olsun!</div>
+                        }
+                        else
+                        {
+                            <div class="small mb-2 text-success fw-semibold"><i class="bi bi-truck"></i> Kargonuz ücretsiz!</div>
+                        }
+                        <div class="kargo-ilerleme mb-3"><span style="width:@(oran.ToString("0"))%"></span></div>
+
+                        <div class="ozet-satir"><span>Ara toplam</span><span>@Format.Para(Model.AraToplam)</span></div>
+                        <div class="ozet-satir"><span>Kargo</span><span>@(Model.Kargo == 0 ? "Ücretsiz" : Format.Para(Model.Kargo))</span></div>
+                        <div class="ozet-toplam"><span>Toplam</span><span>@Format.Para(Model.AraToplam + Model.Kargo)</span></div>
+
+                        <a class="btn btn-gradient btn-lg w-100 mt-4 @(Model.StokSorunuVar ? "disabled" : "")" asp-action="Odeme">
+                            Siparişi tamamla <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <p class="small text-secondary text-center mt-3 mb-0"><i class="bi bi-lock"></i> Güvenli alışveriş</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

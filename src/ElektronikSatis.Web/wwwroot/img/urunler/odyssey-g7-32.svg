@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu21" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef5f8"/><stop offset="1" stop-color="#d3e3ea"/>
+  </radialGradient>
+  <radialGradient id="golgeu21" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau21" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu21)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu21)"/>
+<defs><linearGradient id="eku21" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+<path d="M60 140 Q300 104 540 140 L540 400 Q300 372 60 400 Z" fill="#111827"/>
+<clipPath id="kmu21"><path d="M72 152 Q300 118 528 152 L528 388 Q300 360 72 388 Z"/></clipPath>
+<g clip-path="url(#kmu21)"><rect x="60" y="100" width="480" height="300" fill="url(#eku21)"/>
+<path d="M60 330 L180 250 L260 300 L360 210 L540 330 L540 400 L60 400 Z" fill="#000" opacity=".3"/>
+<circle cx="180" cy="190" r="70" fill="#fff" opacity=".12"/></g>
+<path d="M250 396 Q300 388 350 396 L340 460 H260 Z" fill="#1f2937"/>
+<path d="M190 470 Q300 446 410 470 L404 486 H196 Z" fill="#111827"/>
+<path d="M60 140 Q300 104 540 140 L540 400 Q300 372 60 400 Z" fill="url(#parlau21)" opacity=".3"/>
+</svg>

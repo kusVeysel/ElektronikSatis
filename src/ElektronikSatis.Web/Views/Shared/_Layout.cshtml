@@ -1,0 +1,100 @@
+@inject ElektronikSatis.Web.Services.ISepetService Sepet
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var sepetAdet = Sepet.ToplamAdet();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <partial name="_Kaynaklar" />
+    <title>@(ViewData["Title"] is string t ? $"{t} · " : "")Voltix Elektronik</title>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="magaza">
+    @Html.AntiForgeryToken()
+
+    <nav class="navbar navbar-expand-lg magaza-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand marka" asp-controller="Home" asp-action="Index">
+                <span class="marka-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span>Voltix<span class="text-primary">.</span></span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 order-lg-last">
+                <button type="button" class="btn btn-ikon" data-tema-degistir aria-label="Gece / gündüz modu"><i class="bi bi-moon-stars"></i></button>
+                <a class="btn btn-ikon position-relative" asp-controller="Sepet" asp-action="Index" aria-label="Sepet">
+                    <i class="bi bi-bag"></i>
+                    <span class="sepet-rozet @(sepetAdet == 0 ? "d-none" : "")" data-sepet-adet>@sepetAdet</span>
+                </a>
+                <a class="btn btn-primary btn-sm rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1"
+                   asp-area="Panel" asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i> Yönetim
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                    <i class="bi bi-list fs-3"></i>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="anaMenu">
+                <ul class="navbar-nav mx-auto gap-lg-2">
+                    <li class="nav-item"><a class="nav-link @Aktif("Home")" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link @Aktif("Magaza")" asp-controller="Magaza" asp-action="Index">Mağaza</a></li>
+                    <li class="nav-item"><a class="nav-link @Aktif("SiparisTakip")" asp-controller="SiparisTakip" asp-action="Index">Sipariş Takibi</a></li>
+                    <li class="nav-item d-sm-none"><a class="nav-link" asp-area="Panel" asp-controller="Dashboard" asp-action="Index">Yönetim Paneli</a></li>
+                </ul>
+                <form class="arama-kutu d-flex my-2 my-lg-0 me-lg-3" asp-controller="Magaza" asp-action="Index" method="get" role="search">
+                    <i class="bi bi-search"></i>
+                    <input class="form-control" type="search" name="Arama" placeholder="Ürün, marka ara..." aria-label="Ara" value="@Context.Request.Query["Arama"]" />
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="magaza-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="marka text-white mb-3 d-inline-flex" asp-controller="Home" asp-action="Index">
+                        <span class="marka-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+                        <span>Voltix<span class="text-primary">.</span></span>
+                    </a>
+                    <p class="text-white-50 small mb-0">En yeni teknoloji ürünleri, güvenli ödeme ve hızlı teslimat. ASP.NET Core MVC + Web API ile geliştirilmiş demo e-ticaret uygulaması.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Alışveriş</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Magaza" asp-action="Index">Tüm Ürünler</a></li>
+                        <li><a asp-controller="Sepet" asp-action="Index">Sepetim</a></li>
+                        <li><a asp-controller="SiparisTakip" asp-action="Index">Sipariş Takibi</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Geliştirici</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/swagger" target="_blank">Swagger API</a></li>
+                        <li><a asp-area="Panel" asp-controller="Dashboard" asp-action="Index">Yönetim Paneli</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <div class="d-flex flex-column gap-2 small text-white-50">
+                        <span><i class="bi bi-truck me-2 text-primary"></i>@Format.ParaKisa(SepetVm.UcretsizKargoLimiti) üzeri ücretsiz kargo</span>
+                        <span><i class="bi bi-shield-check me-2 text-primary"></i>2 yıl resmi distribütör garantisi</span>
+                        <span><i class="bi bi-arrow-repeat me-2 text-primary"></i>14 gün içinde kolay iade</span>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary my-4" />
+            <p class="small text-white-50 mb-0 text-center">&copy; @DateTime.Now.Year Voltix Elektronik · Portfolyo projesi</p>
+        </div>
+    </footer>
+
+    <partial name="_Scriptler" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,127 @@
+@model GirisVm
+@{
+    Layout = null;
+    var yoneticiAktif = Model.AktifSekme != "admin";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <partial name="_Kaynaklar" />
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <title>Giriş · Voltix Yönetim</title>
+</head>
+<body>
+    <div class="giris-sayfa">
+        <section class="giris-sol">
+            <a class="marka text-white" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="marka-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span>Voltix<span class="text-primary">.</span></span>
+            </a>
+            <div>
+                <h2 class="mb-3">Siparişlerinizi<br /><span class="metin-gradient">tek panelden</span> yönetin.</h2>
+                <p class="text-white-50 mb-5" style="max-width:420px">Gelen siparişleri anlık takip edin, durumlarını güncelleyin, stok ve katalog yönetimini kolayca yapın.</p>
+                <div class="giris-ozellik"><i class="bi bi-shield-lock"></i><div><strong class="d-block">JWT ile güvenli işlem</strong><small class="text-white-50">Her değişiklik için kısa ömürlü token gerekir</small></div></div>
+                <div class="giris-ozellik"><i class="bi bi-lightning"></i><div><strong class="d-block">Anlık bildirimler</strong><small class="text-white-50">Her işlem sonrası Toastr geri bildirimi</small></div></div>
+                <div class="giris-ozellik"><i class="bi bi-braces"></i><div><strong class="d-block">REST API + Swagger</strong><small class="text-white-50">Tüm işlemler API üzerinden de yapılabilir</small></div></div>
+            </div>
+            <small class="text-white-50">&copy; @DateTime.Now.Year Voltix Elektronik</small>
+        </section>
+
+        <section class="giris-sag position-relative">
+            <button type="button" class="btn btn-ikon position-absolute top-0 end-0 m-3" data-tema-degistir aria-label="Gece / gündüz modu"><i class="bi bi-moon-stars"></i></button>
+            <div class="giris-form">
+                <a class="marka d-lg-none mb-4" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="marka-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+                    <span>Voltix<span class="text-primary">.</span></span>
+                </a>
+                <h1 class="h3 mb-1">Tekrar hoş geldiniz 👋</h1>
+                <p class="text-secondary mb-4">Yönetim paneline erişmek için giriş yapın.</p>
+
+                <div class="giris-sekme" role="tablist">
+                    <button type="button" class="@(yoneticiAktif ? "active" : "")" data-bs-toggle="tab" data-bs-target="#yoneticiSekme" role="tab">
+                        <i class="bi bi-person-badge me-1"></i> Yönetici
+                    </button>
+                    <button type="button" class="@(!yoneticiAktif ? "active" : "")" data-bs-toggle="tab" data-bs-target="#adminSekme" role="tab">
+                        <i class="bi bi-shield-check me-1"></i> Admin
+                    </button>
+                </div>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade @(yoneticiAktif ? "show active" : "")" id="yoneticiSekme" role="tabpanel">
+                        <form asp-action="YoneticiGiris" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label asp-for="Yonetici.Isim" class="form-label"></label>
+                                    <input asp-for="Yonetici.Isim" class="form-control" placeholder="Ahmet" autocomplete="given-name" />
+                                    <span asp-validation-for="Yonetici.Isim" class="text-danger small"></span>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="Yonetici.Soyisim" class="form-label"></label>
+                                    <input asp-for="Yonetici.Soyisim" class="form-control" placeholder="Yılmaz" autocomplete="family-name" />
+                                    <span asp-validation-for="Yonetici.Soyisim" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="Yonetici.Sifre" class="form-label"></label>
+                                    <div class="input-group">
+                                        <input asp-for="Yonetici.Sifre" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                                        <span class="input-group-text sifre-goster" data-sifre-goster><i class="bi bi-eye"></i></span>
+                                    </div>
+                                    <span asp-validation-for="Yonetici.Sifre" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <button class="btn btn-gradient btn-lg w-100 mt-4">Giriş yap <i class="bi bi-arrow-right"></i></button>
+                        </form>
+                        <div class="demo-kutu mt-4">
+                            <strong class="d-block mb-1"><i class="bi bi-info-circle"></i> Demo yönetici</strong>
+                            Ad: <code>Ahmet</code> · Soyad: <code>Yılmaz</code> · Şifre: <code>Yonetici123!</code><br />
+                            <span class="text-secondary">Pasif hesap testi: <code>Mehmet Demir</code></span>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade @(!yoneticiAktif ? "show active" : "")" id="adminSekme" role="tabpanel">
+                        <form asp-action="AdminGiris" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                            <div class="mb-3">
+                                <label asp-for="Admin.KullaniciAdi" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input asp-for="Admin.KullaniciAdi" class="form-control" placeholder="admin" autocomplete="username" />
+                                </div>
+                                <span asp-validation-for="Admin.KullaniciAdi" class="text-danger small"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Admin.Sifre" class="form-label"></label>
+                                <div class="input-group">
+                                    <input asp-for="Admin.Sifre" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                                    <span class="input-group-text sifre-goster" data-sifre-goster><i class="bi bi-eye"></i></span>
+                                </div>
+                                <span asp-validation-for="Admin.Sifre" class="text-danger small"></span>
+                            </div>
+                            <button class="btn btn-gradient btn-lg w-100 mt-4">Admin girişi <i class="bi bi-arrow-right"></i></button>
+                        </form>
+                        <div class="demo-kutu mt-4">
+                            <strong class="d-block mb-1"><i class="bi bi-info-circle"></i> Demo admin</strong>
+                            Kullanıcı adı: <code>admin</code> · Şifre: <code>Admin123!</code>
+                        </div>
+                    </div>
+                </div>
+
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-link w-100 mt-3 text-decoration-none"><i class="bi bi-arrow-left"></i> Mağazaya dön</a>
+            </div>
+        </section>
+    </div>
+
+    <partial name="_Scriptler" />
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $("[data-sifre-goster]").on("click", function () {
+            const $i = $(this).siblings("input");
+            const gizli = $i.attr("type") === "password";
+            $i.attr("type", gizli ? "text" : "password");
+            $(this).find("i").toggleClass("bi-eye bi-eye-slash");
+        });
+        $(".giris-sekme button").on("shown.bs.tab", function () {
+            $(".giris-sekme button").removeClass("active"); $(this).addClass("active");
+        });
+    </script>
+</body>
+</html>

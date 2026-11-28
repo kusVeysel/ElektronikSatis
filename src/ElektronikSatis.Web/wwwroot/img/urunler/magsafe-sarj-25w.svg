@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu22" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef5fa"/><stop offset="1" stop-color="#d9e6f1"/>
+  </radialGradient>
+  <radialGradient id="golgeu22" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau22" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu22)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu22)"/>
+
+<path d="M300 380 C300 470 180 440 170 520" stroke="#f1f5f9" stroke-width="22" fill="none" stroke-linecap="round"/>
+<path d="M300 380 C300 470 180 440 170 520" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
+<circle cx="300" cy="260" r="150" fill="#e2e8f0"/>
+<circle cx="300" cy="260" r="138" fill="#f8fafc"/>
+<circle cx="300" cy="260" r="92" fill="none" stroke="#cbd5e1" stroke-width="4"/>
+<circle cx="300" cy="260" r="24" fill="none" stroke="#cbd5e1" stroke-width="4"/>
+<rect x="296" y="128" width="8" height="26" rx="4" fill="#cbd5e1"/>
+<circle cx="300" cy="260" r="150" fill="url(#parlau22)"/>
+</svg>

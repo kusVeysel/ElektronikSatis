@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu3" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef8f3"/><stop offset="1" stop-color="#d4ebe0"/>
+  </radialGradient>
+  <radialGradient id="golgeu3" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau3" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu3)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu3)"/>
+<defs><linearGradient id="eku3" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+<g transform="rotate(8 360 300)">
+  <rect x="270" y="106" width="200" height="400" rx="40" fill="#2c5a48"/>
+  <rect x="276" y="112" width="188" height="388" rx="35" fill="#3f7d64"/>
+  <rect x="276" y="112" width="188" height="388" rx="35" fill="url(#parlau3)"/>
+  <rect x="290" y="128" width="104" height="104" rx="30" fill="#2c5a48" opacity=".9"/><circle cx="318" cy="156" r="17" fill="#0b1220" stroke="#6b7280" stroke-width="4"/><circle cx="313" cy="151" r="5" fill="#38bdf8" opacity=".55"/><circle cx="366" cy="156" r="17" fill="#0b1220" stroke="#6b7280" stroke-width="4"/><circle cx="361" cy="151" r="5" fill="#38bdf8" opacity=".55"/><circle cx="318" cy="204" r="17" fill="#0b1220" stroke="#6b7280" stroke-width="4"/><circle cx="313" cy="199" r="5" fill="#38bdf8" opacity=".55"/><circle cx="366" cy="204" r="17" fill="#0b1220" stroke="#6b7280" stroke-width="4"/><circle cx="361" cy="199" r="5" fill="#38bdf8" opacity=".55"/>
+</g>
+<g transform="rotate(-7 240 300)">
+  <rect x="150" y="92" width="206" height="412" rx="40" fill="#2c5a48"/>
+  <clipPath id="kirpu3"><rect x="160" y="102" width="186" height="392" rx="32"/></clipPath>
+<g clip-path="url(#kirpu3)">
+  <rect x="160" y="102" width="186" height="392" fill="url(#eku3)"/>
+  <circle cx="197.2" cy="200.0" r="102.30000000000001" fill="#fff" opacity=".14"/>
+  <circle cx="336.7" cy="435.2" r="111.6" fill="#000" opacity=".16"/>
+  <path d="M160 345.03999999999996 Q 253.0 278.4 346 376.4 L 346 494 L 160 494 Z" fill="#fff" opacity=".10"/>
+</g>
+  <rect x="222" y="116" width="62" height="18" rx="9" fill="#0b1220"/>
+  <text x="253" y="200" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="40" font-weight="700" fill="#fff" opacity=".92">09:41</text>
+  <rect x="150" y="92" width="206" height="412" rx="40" fill="url(#parlau3)" opacity=".6"/>
+</g>
+</svg>

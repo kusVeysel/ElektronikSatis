@@ -1,0 +1,94 @@
+@model SiparisListeVm
+@{
+    ViewData["Title"] = "Siparişler";
+    ViewData["AltBaslik"] = "Gelen siparişleri görüntüleyin ve durumlarını yönetin";
+    var f = Model.Filtre;
+    var toplam = Model.DurumSayilari.Values.Sum();
+}
+
+<div class="kart tablo-kart">
+    <div class="durum-sekmeler">
+        <a asp-action="Index" asp-route-Arama="@f.Arama" class="@(string.IsNullOrEmpty(f.Durum) ? "active" : "")">Tümü <span class="sayi">@toplam</span></a>
+        @foreach (var d in SiparisDurumlari.Tumu)
+        {
+            <a asp-action="Index" asp-route-Durum="@d" asp-route-Arama="@f.Arama" class="@(f.Durum == d ? "active" : "")">
+                <i class="bi @Format.DurumIkonu(d)"></i> @SiparisDurumlari.GorunenAd(d)
+                <span class="sayi">@(Model.DurumSayilari.GetValueOrDefault(d))</span>
+            </a>
+        }
+    </div>
+
+    <form method="get" class="filtre-bar">
+        <input type="hidden" name="Durum" value="@f.Durum" />
+        <div class="arama-kutu flex-grow-1 flex-md-grow-0">
+            <i class="bi bi-search"></i>
+            <input class="form-control" name="Arama" value="@f.Arama" placeholder="Sipariş kodu, müşteri adı veya e-posta" />
+        </div>
+        <input type="date" name="Baslangic" class="form-control w-auto" value="@f.Baslangic?.ToString("yyyy-MM-dd")" aria-label="Başlangıç" />
+        <input type="date" name="Bitis" class="form-control w-auto" value="@f.Bitis?.ToString("yyyy-MM-dd")" aria-label="Bitiş" />
+        <button class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrele</button>
+        @if (!string.IsNullOrEmpty(f.Arama) || f.Baslangic.HasValue || f.Bitis.HasValue)
+        {
+            <a asp-action="Index" asp-route-Durum="@f.Durum" class="btn btn-light">Temizle</a>
+        }
+        <span class="ms-md-auto small text-secondary">@Model.Siparisler.ToplamKayit kayıt</span>
+    </form>
+
+    @if (Model.Siparisler.Kayitlar.Count == 0)
+    {
+        <div class="bos-durum">
+            <div class="bos-ikon"><i class="bi bi-inbox"></i></div>
+            <h5>Sipariş bulunamadı</h5>
+            <p class="text-secondary mb-0">Seçili filtrelere uygun sipariş yok.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-modern mobil-kart">
+                <thead>
+                    <tr><th>Sipariş</th><th>Müşteri</th><th>Ürün</th><th>Tutar</th><th>Durum</th><th>Güncelleme</th><th class="text-end">İşlem</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Siparisler.Kayitlar)
+                    {
+                        var kapali = s.SiparisDurumu is SiparisDurumlari.Tamamlandi or SiparisDurumlari.Iptal;
+                        <tr data-siparis-id="@s.Id">
+                            <td data-etiket="Sipariş">
+                                <a class="kod" asp-action="Detay" asp-route-id="@s.Id">#@s.SiparisKodu</a>
+                                <div class="small text-secondary">@Format.TarihSaat(s.SiparisTarihi)</div>
+                            </td>
+                            <td data-etiket="Müşteri">
+                                <div class="fw-semibold">@s.MusteriAdSoyad</div>
+                                <div class="small text-secondary">@s.MusteriEmail</div>
+                            </td>
+                            <td data-etiket="Ürün">@s.UrunAdedi adet</td>
+                            <td data-etiket="Tutar" class="fw-bold">@Format.Para(s.ToplamTutar)</td>
+                            <td data-etiket="Durum">
+                                <span data-durum-rozet class="durum-rozet @Format.DurumRozeti(s.SiparisDurumu)"><i class="bi @Format.DurumIkonu(s.SiparisDurumu)"></i> @SiparisDurumlari.GorunenAd(s.SiparisDurumu)</span>
+                            </td>
+                            <td data-etiket="Güncelleme" class="small text-secondary">@Format.TarihSaat(s.GuncellenmeTarihi)</td>
+                            <td data-etiket="" class="text-end text-nowrap">
+                                @if (!kapali)
+                                {
+                                    <div class="dropdown d-inline-block" data-durum-menu>
+                                        <button class="aksiyon-btn" data-bs-toggle="dropdown" aria-label="Durum değiştir" title="Durum değiştir"><i class="bi bi-arrow-repeat"></i></button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            <li><h6 class="dropdown-header">Durumu değiştir</h6></li>
+                                            @foreach (var d in SiparisDurumlari.Tumu.Where(x => x != s.SiparisDurumu))
+                                            {
+                                                <li><a class="dropdown-item @(d == SiparisDurumlari.Iptal ? "text-danger" : "")" href="#" data-durum-sec="@d"><i class="bi @Format.DurumIkonu(d) me-2"></i>@SiparisDurumlari.GorunenAd(d)</a></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                                <a class="aksiyon-btn" asp-action="Detay" asp-route-id="@s.Id" aria-label="Detay" title="Detay / Düzenle"><i class="bi bi-pencil-square"></i></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 pb-3"><partial name="_Sayfalama" model="(Model.Siparisler.Sayfa, Model.Siparisler.ToplamSayfa)" /></div>
+    }
+</div>

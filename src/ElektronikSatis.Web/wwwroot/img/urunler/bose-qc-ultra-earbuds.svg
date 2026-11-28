@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu13" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1f3f6"/><stop offset="1" stop-color="#d9dee6"/>
+  </radialGradient>
+  <radialGradient id="golgeu13" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau13" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu13)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu13)"/>
+
+<rect x="140" y="250" width="320" height="250" rx="96" fill="#1f2937"/>
+<path d="M140 336 H460" stroke="#0f172a" stroke-opacity=".12" stroke-width="3"/>
+<circle cx="300" cy="404" r="6" fill="#e5e7eb"/>
+<rect x="140" y="250" width="320" height="250" rx="96" fill="url(#parlau13)"/>
+<g transform="translate(220 170) scale(1 1)">
+  <ellipse cx="0" cy="0" rx="34" ry="38" fill="#374151"/>
+  <ellipse cx="-6" cy="-4" rx="14" ry="16" fill="#0f172a" opacity=".35"/>
+  <rect x="14" y="10" width="20" height="92" rx="10" fill="#374151"/>
+  <ellipse cx="-4" cy="-12" rx="22" ry="12" fill="#fff" opacity=".35"/>
+</g>
+<g transform="translate(382 162) scale(-1 1)">
+  <ellipse cx="0" cy="0" rx="34" ry="38" fill="#374151"/>
+  <ellipse cx="-6" cy="-4" rx="14" ry="16" fill="#0f172a" opacity=".35"/>
+  <rect x="14" y="10" width="20" height="92" rx="10" fill="#374151"/>
+  <ellipse cx="-4" cy="-12" rx="22" ry="12" fill="#fff" opacity=".35"/>
+</g>
+</svg>

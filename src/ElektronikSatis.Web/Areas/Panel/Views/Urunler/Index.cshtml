@@ -1,0 +1,89 @@
+@model UrunListeVm
+@{
+    ViewData["Title"] = "Ürünler";
+    ViewData["AltBaslik"] = "Katalogdaki ürünleri yönetin";
+    var f = Model.Filtre;
+}
+
+@section UstAksiyonlar {
+    <a asp-action="Ekle" class="btn btn-primary"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline"> Yeni Ürün</span></a>
+}
+
+<div class="kart tablo-kart">
+    <form method="get" class="filtre-bar">
+        <div class="arama-kutu flex-grow-1 flex-md-grow-0">
+            <i class="bi bi-search"></i>
+            <input class="form-control" name="Arama" value="@f.Arama" placeholder="Ürün adı, marka veya model" />
+        </div>
+        <select name="KategoriId" class="form-select w-auto" onchange="this.form.submit()" aria-label="Kategori">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var k in Model.Kategoriler)
+            {
+                <option value="@k.Id" selected="@(f.KategoriId == k.Id)">@k.KategoriAd</option>
+            }
+        </select>
+        <select name="AktifMi" class="form-select w-auto" onchange="this.form.submit()" aria-label="Durum">
+            <option value="">Tüm durumlar</option>
+            <option value="true" selected="@(f.AktifMi == true)">Aktif</option>
+            <option value="false" selected="@(f.AktifMi == false)">Pasif</option>
+        </select>
+        <select name="Siralama" class="form-select w-auto" onchange="this.form.submit()" aria-label="Sıralama">
+            <option value="yeni" selected="@(f.Siralama is null or "yeni")">En yeni</option>
+            <option value="stok" selected="@(f.Siralama == "stok")">Stok (az → çok)</option>
+            <option value="fiyat-azalan" selected="@(f.Siralama == "fiyat-azalan")">Fiyat (yüksek → düşük)</option>
+            <option value="ad" selected="@(f.Siralama == "ad")">Ada göre</option>
+        </select>
+        <button class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+        <span class="ms-md-auto small text-secondary">@Model.Urunler.ToplamKayit ürün</span>
+    </form>
+
+    @if (Model.Urunler.Kayitlar.Count == 0)
+    {
+        <div class="bos-durum">
+            <div class="bos-ikon"><i class="bi bi-box"></i></div>
+            <h5>Ürün bulunamadı</h5>
+            <a asp-action="Ekle" class="btn btn-primary mt-2"><i class="bi bi-plus-lg"></i> Ürün ekle</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-modern mobil-kart">
+                <thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Aktif</th><th class="text-end">İşlem</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Urunler.Kayitlar)
+                    {
+                        <tr class="@(u.AktifMi ? "" : "satir-pasif")">
+                            <td data-etiket="Ürün">
+                                <div class="d-flex align-items-center gap-3">
+                                    <partial name="_UrunGorsel" model='(u.GorselUrl, u.KategoriAd, u.UrunAd, "kucuk")' />
+                                    <div class="min-w-0 text-start">
+                                        <div class="fw-semibold">@u.UrunAd</div>
+                                        <small class="text-secondary">@u.Marka @(u.Model is null ? "" : $"· {u.Model}")</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-etiket="Kategori"><span class="rozet-yumusak rozet-notr">@u.KategoriAd</span></td>
+                            <td data-etiket="Fiyat" class="fw-semibold">@Format.Para(u.Fiyat)</td>
+                            <td data-etiket="Stok">
+                                <span class="rozet-yumusak @(u.StokAdedi == 0 ? "rozet-tehlike" : u.StokAdedi <= 5 ? "rozet-uyari" : "rozet-basari")">@u.StokAdedi adet</span>
+                            </td>
+                            <td data-etiket="Aktif">
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" checked="@u.AktifMi"
+                                           data-aktiflik-url="@Url.Action("AktiflikDegistir", new { id = u.Id })" aria-label="Aktif / pasif" />
+                                </div>
+                            </td>
+                            <td data-etiket="" class="text-end text-nowrap">
+                                <a class="aksiyon-btn" asp-area="" asp-controller="Magaza" asp-action="Urun" asp-route-id="@u.Id" target="_blank" title="Mağazada gör"><i class="bi bi-eye"></i></a>
+                                <a class="aksiyon-btn" asp-action="Duzenle" asp-route-id="@u.Id" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                <button class="aksiyon-btn tehlike" data-sil-url="@Url.Action("Sil", new { id = u.Id })" data-sil-ad="@u.UrunAd" title="Sil"><i class="bi bi-trash3"></i></button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 pb-3"><partial name="_Sayfalama" model="(Model.Urunler.Sayfa, Model.Urunler.ToplamSayfa)" /></div>
+    }
+</div>

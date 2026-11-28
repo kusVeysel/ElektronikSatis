@@ -1,0 +1,29 @@
+@* Model: (Sayfa, ToplamSayfa) — mevcut query string korunarak sayfa linkleri üretilir *@
+@model (int Sayfa, int ToplamSayfa)
+@{
+    if (Model.ToplamSayfa <= 1) { return; }
+
+    string Link(int s)
+    {
+        var q = Context.Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
+        q["Sayfa"] = s.ToString();
+        return Context.Request.Path + QueryString.Create(q!).ToUriComponent();
+    }
+
+    var bas = Math.Max(1, Model.Sayfa - 2);
+    var son = Math.Min(Model.ToplamSayfa, Model.Sayfa + 2);
+}
+<nav aria-label="Sayfalama" class="mt-4">
+    <ul class="pagination sayfalama justify-content-center flex-wrap">
+        <li class="page-item @(Model.Sayfa <= 1 ? "disabled" : "")">
+            <a class="page-link" href="@Link(Model.Sayfa - 1)" aria-label="Önceki"><i class="bi bi-chevron-left"></i></a>
+        </li>
+        @for (var i = bas; i <= son; i++)
+        {
+            <li class="page-item @(i == Model.Sayfa ? "active" : "")"><a class="page-link" href="@Link(i)">@i</a></li>
+        }
+        <li class="page-item @(Model.Sayfa >= Model.ToplamSayfa ? "disabled" : "")">
+            <a class="page-link" href="@Link(Model.Sayfa + 1)" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></a>
+        </li>
+    </ul>
+</nav>

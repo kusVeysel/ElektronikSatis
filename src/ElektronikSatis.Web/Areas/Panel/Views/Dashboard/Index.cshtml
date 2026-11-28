@@ -1,0 +1,201 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["AltBaslik"] = $"Hoş geldiniz, {User.AdSoyad()} · {Format.Tarih(DateTime.Today)}";
+    var renkler = new Dictionary<string, string>
+    {
+        [SiparisDurumlari.Beklemede] = "#f59e0b",
+        [SiparisDurumlari.Hazirlaniyor] = "#2563eb",
+        [SiparisDurumlari.Kargoda] = "#06b6d4",
+        [SiparisDurumlari.Tamamlandi] = "#10b981",
+        [SiparisDurumlari.Iptal] = "#ef4444"
+    };
+    var grafik = new
+    {
+        etiketler = Model.SonGunler.Select(g => g.Gun.ToString("dd MMM", new System.Globalization.CultureInfo("tr-TR"))),
+        tutarlar = Model.SonGunler.Select(g => g.Tutar),
+        adetler = Model.SonGunler.Select(g => g.SiparisSayisi),
+        durumlar = Model.DurumDagilimi.Select(d => SiparisDurumlari.GorunenAd(d.Durum)),
+        durumAdet = Model.DurumDagilimi.Select(d => d.Adet),
+        durumRenk = Model.DurumDagilimi.Select(d => renkler[d.Durum])
+    };
+}
+
+@section UstAksiyonlar {
+    <a asp-controller="Siparisler" asp-action="Index" asp-route-Durum="@SiparisDurumlari.Beklemede" class="btn btn-primary d-none d-sm-inline-flex align-items-center gap-1">
+        <i class="bi bi-hourglass-split"></i> Bekleyenler <span class="badge bg-white bg-opacity-25 text-reset ms-1">@Model.BekleyenSiparis</span>
+    </a>
+}
+
+<div class="row g-3 g-xl-4">
+    <div class="col-6 col-xl-3">
+        <div class="kart stat-kart text-primary">
+            <span class="stat-ikon ikon-mor"><i class="bi bi-currency-exchange"></i></span>
+            <div class="stat-deger text-body">@Format.ParaKisa(Model.ToplamCiro)</div>
+            <div class="stat-etiket">Toplam ciro · Bu ay @Format.ParaKisa(Model.BuAyCiro)</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kart stat-kart text-success">
+            <span class="stat-ikon ikon-yesil"><i class="bi bi-receipt"></i></span>
+            <div class="stat-deger text-body">@Model.ToplamSiparis</div>
+            <div class="stat-etiket">Toplam sipariş</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Siparisler" asp-action="Index" asp-route-Durum="@SiparisDurumlari.Beklemede" class="kart stat-kart d-block text-warning">
+            <span class="stat-ikon ikon-turuncu"><i class="bi bi-hourglass-split"></i></span>
+            <div class="stat-deger text-body">@Model.BekleyenSiparis</div>
+            <div class="stat-etiket">Onay bekleyen sipariş</div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Urunler" asp-action="Index" asp-route-Siralama="stok" class="kart stat-kart d-block text-danger">
+            <span class="stat-ikon ikon-kirmizi"><i class="bi bi-exclamation-triangle"></i></span>
+            <div class="stat-deger text-body">@Model.KritikStokUrun</div>
+            <div class="stat-etiket">Kritik stok · @Model.AktifUrun aktif ürün</div>
+        </a>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="kart h-100">
+            <div class="kart-baslik">
+                <div><h6>Satış Grafiği</h6><small class="text-secondary">Son 14 gün (iptaller hariç)</small></div>
+                <span class="rozet-yumusak rozet-mor"><i class="bi bi-graph-up"></i> @Format.ParaKisa(Model.SonGunler.Sum(g => g.Tutar))</span>
+            </div>
+            <div class="kart-govde"><div style="height:300px"><canvas id="satisGrafik"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="kart h-100">
+            <div class="kart-baslik"><div><h6>Sipariş Durumları</h6><small class="text-secondary">Tüm zamanlar</small></div></div>
+            <div class="kart-govde">
+                <div style="height:200px"><canvas id="durumGrafik"></canvas></div>
+                <div class="mt-3">
+                    @foreach (var d in Model.DurumDagilimi)
+                    {
+                        <a class="d-flex align-items-center justify-content-between py-1 text-reset small" asp-controller="Siparisler" asp-action="Index" asp-route-Durum="@d.Durum">
+                            <span><i class="bi bi-circle-fill me-2" style="color:@renkler[d.Durum];font-size:.55rem"></i>@SiparisDurumlari.GorunenAd(d.Durum)</span>
+                            <strong>@d.Adet</strong>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="kart tablo-kart h-100">
+            <div class="kart-baslik">
+                <h6>Son Siparişler</h6>
+                <a asp-controller="Siparisler" asp-action="Index" class="btn btn-sm btn-light">Tümü <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern mobil-kart">
+                    <thead><tr><th>Sipariş</th><th>Müşteri</th><th>Tutar</th><th>Durum</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.SonSiparisler)
+                        {
+                            <tr>
+                                <td data-etiket="Sipariş"><span class="kod">#@s.SiparisKodu</span><div class="small text-secondary">@Format.TarihSaat(s.SiparisTarihi)</div></td>
+                                <td data-etiket="Müşteri">@s.MusteriAdSoyad</td>
+                                <td data-etiket="Tutar" class="fw-semibold">@Format.Para(s.ToplamTutar)</td>
+                                <td data-etiket="Durum"><span class="durum-rozet @Format.DurumRozeti(s.SiparisDurumu)"><i class="bi @Format.DurumIkonu(s.SiparisDurumu)"></i> @SiparisDurumlari.GorunenAd(s.SiparisDurumu)</span></td>
+                                <td data-etiket="" class="text-end"><a class="aksiyon-btn" asp-controller="Siparisler" asp-action="Detay" asp-route-id="@s.Id" aria-label="Detay"><i class="bi bi-chevron-right"></i></a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="kart h-100">
+            <div class="kart-baslik"><h6>Kritik Stok</h6><span class="rozet-yumusak rozet-tehlike">≤ 5 adet</span></div>
+            <div class="kart-govde pt-2">
+                @if (Model.KritikStoklar.Count == 0)
+                {
+                    <p class="text-secondary small mb-0"><i class="bi bi-check-circle text-success"></i> Tüm ürünlerin stoğu yeterli.</p>
+                }
+                @foreach (var u in Model.KritikStoklar)
+                {
+                    <a class="d-flex align-items-center gap-3 py-2 text-reset" asp-controller="Urunler" asp-action="Duzenle" asp-route-id="@u.Id">
+                        <partial name="_UrunGorsel" model='(u.GorselUrl, u.KategoriAd, u.UrunAd, "kucuk")' />
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-semibold small text-truncate">@u.UrunAd</div>
+                            <small class="text-secondary">@u.Marka</small>
+                        </div>
+                        <span class="rozet-yumusak @(u.StokAdedi == 0 ? "rozet-tehlike" : "rozet-uyari")">@u.StokAdedi adet</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const v = @Json.Serialize(grafik);
+            Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+            const css = (ad) => getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
+            const para = (n) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+
+            const ctx = document.getElementById("satisGrafik").getContext("2d");
+            const dolgu = () => {
+                const g = ctx.createLinearGradient(0, 0, 0, 300);
+                g.addColorStop(0, `rgba(${css("--es-primary-rgb")}, .35)`);
+                g.addColorStop(1, `rgba(${css("--es-primary-rgb")}, 0)`);
+                return g;
+            };
+
+            const satis = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: v.etiketler,
+                    datasets: [{
+                        label: "Ciro", data: v.tutarlar, borderColor: css("--es-primary"), backgroundColor: dolgu(),
+                        fill: true, tension: .35, cubicInterpolationMode: "monotone", borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6,
+                        pointHoverBackgroundColor: css("--es-primary"), pointHoverBorderColor: css("--es-surface"), pointHoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false, layout: { padding: { left: 8 } },
+                    interaction: { intersect: false, mode: "index" },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "#0f172a", padding: 12, cornerRadius: 10, displayColors: false,
+                            callbacks: {
+                                label: (c) => para(c.parsed.y),
+                                afterLabel: (c) => v.adetler[c.dataIndex] + " sipariş"
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: css("--es-muted") } },
+                        y: { border: { display: false }, grid: { color: css("--es-grafik-izgara") }, ticks: { color: css("--es-muted"), callback: (n) => para(n) } }
+                    }
+                }
+            });
+
+            // Gece / gündüz modu değişince grafik renklerini güncelle
+            $(document).on("es:tema", function () {
+                const d = satis.data.datasets[0];
+                d.borderColor = d.pointHoverBackgroundColor = css("--es-primary");
+                d.pointHoverBorderColor = css("--es-surface");
+                d.backgroundColor = dolgu();
+                satis.options.scales.x.ticks.color = satis.options.scales.y.ticks.color = css("--es-muted");
+                satis.options.scales.y.grid.color = css("--es-grafik-izgara");
+                satis.update();
+            });
+
+            new Chart(document.getElementById("durumGrafik"), {
+                type: "doughnut",
+                data: { labels: v.durumlar, datasets: [{ data: v.durumAdet, backgroundColor: v.durumRenk, borderWidth: 0, hoverOffset: 6 }] },
+                options: { maintainAspectRatio: false, cutout: "72%", plugins: { legend: { display: false } } }
+            });
+        })();
+    </script>
+}

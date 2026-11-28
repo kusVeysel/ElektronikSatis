@@ -1,0 +1,16 @@
+@model (string? GorselUrl, string? KategoriAd, string Alt, string Ek)
+@{
+    var (ikon, tema) = Format.KategoriGorunumu(Model.KategoriAd);
+}
+@if (!string.IsNullOrWhiteSpace(Model.GorselUrl))
+{
+    <div class="urun-gorsel gorselli @Model.Ek">
+        <img src="@Model.GorselUrl" alt="@Model.Alt" loading="lazy" />
+    </div>
+}
+else
+{
+    <div class="urun-gorsel @tema @Model.Ek" role="img" aria-label="@Model.Alt">
+        <i class="bi @ikon"></i>
+    </div>
+}

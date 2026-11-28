@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu15" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f0f6fa"/><stop offset="1" stop-color="#d9e6ef"/>
+  </radialGradient>
+  <radialGradient id="golgeu15" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau15" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu15)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu15)"/>
+<defs><linearGradient id="eku15" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
+<rect x="236" y="60" width="128" height="170" rx="30" fill="#e2e8f0"/>
+<rect x="236" y="370" width="128" height="180" rx="30" fill="#e2e8f0"/>
+<circle cx="300" cy="300" r="148" fill="#c7ccd4"/>
+<circle cx="300" cy="300" r="128" fill="#0b0f14"/>
+
+<circle cx="300" cy="300" r="118" fill="url(#eku15)"/>
+<circle cx="300" cy="300" r="118" fill="#000" opacity=".35"/>
+<text x="300" y="300" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="56" font-weight="700" fill="#fff">10:08</text>
+<text x="300" y="340" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="22" fill="#fff" opacity=".75">♥ 72   ⚡ 86%</text>
+<rect x="440" y="248" width="20" height="40" rx="8" fill="#c7ccd4"/><rect x="440" y="318" width="20" height="40" rx="8" fill="#c7ccd4"/>
+<circle cx="300" cy="300" r="148" fill="url(#parlau15)" opacity=".6"/>
+</svg>

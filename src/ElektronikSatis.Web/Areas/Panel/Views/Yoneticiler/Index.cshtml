@@ -1,0 +1,96 @@
+@model IReadOnlyList<YoneticiDto>
+@{
+    ViewData["Title"] = "Yöneticiler";
+    ViewData["AltBaslik"] = "Sipariş yönetimi yetkisine sahip hesaplar (yalnızca Admin)";
+}
+
+@section UstAksiyonlar {
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#yoneticiModal">
+        <i class="bi bi-person-plus"></i><span class="d-none d-sm-inline"> Yeni Yönetici</span>
+    </button>
+}
+
+<div class="kart tablo-kart">
+    <div class="table-responsive">
+        <table class="table table-modern mobil-kart">
+            <thead><tr><th>Yönetici</th><th>E-posta</th><th>Rol</th><th>Düzenlediği Sipariş</th><th>Kayıt</th><th>Aktif</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var y in Model)
+                {
+                    <tr class="@(y.AktifMi ? "" : "satir-pasif")">
+                        <td data-etiket="Yönetici">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar avatar-sm">@($"{y.Ad.FirstOrDefault()}{y.Soyad.FirstOrDefault()}")</span>
+                                <span class="fw-semibold">@y.Ad @y.Soyad</span>
+                            </div>
+                        </td>
+                        <td data-etiket="E-posta" class="small">@y.Email</td>
+                        <td data-etiket="Rol"><span class="rozet-yumusak rozet-mor">@y.RolAd</span></td>
+                        <td data-etiket="Sipariş">@y.DuzenledigiSiparisSayisi</td>
+                        <td data-etiket="Kayıt" class="small text-secondary">@Format.Tarih(y.OlusturulmaTarihi)</td>
+                        <td data-etiket="Aktif">
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch" checked="@y.AktifMi"
+                                       data-aktiflik-url="@Url.Action("AktiflikDegistir", new { id = y.Id })" aria-label="Aktif / pasif" />
+                            </div>
+                        </td>
+                        <td data-etiket="" class="text-end">
+                            <button class="aksiyon-btn" data-bs-toggle="modal" data-bs-target="#yoneticiModal" title="Düzenle"
+                                    data-id="@y.Id" data-ad="@y.Ad" data-soyad="@y.Soyad" data-email="@y.Email" data-aktif="@y.AktifMi.ToString().ToLower()">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="yoneticiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Kaydet" method="post">
+            <input type="hidden" name="id" id="yId" />
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="yBaslik">Yeni Yönetici</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body row g-3">
+                <div class="col-6"><label class="form-label" for="yAd">Ad</label><input class="form-control" id="yAd" name="Ad" required maxlength="100" /></div>
+                <div class="col-6"><label class="form-label" for="ySoyad">Soyad</label><input class="form-control" id="ySoyad" name="Soyad" required maxlength="100" /></div>
+                <div class="col-12"><label class="form-label" for="yEmail">E-posta</label><input class="form-control" id="yEmail" name="Email" type="email" required maxlength="150" /></div>
+                <div class="col-12">
+                    <label class="form-label" for="ySifre">Şifre</label>
+                    <input class="form-control" id="ySifre" name="Sifre" type="password" minlength="6" maxlength="64" autocomplete="new-password" />
+                    <small class="text-secondary" id="ySifreIpucu">En az 6 karakter.</small>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="yAktif" name="AktifMi" value="true" checked />
+                        <input type="hidden" name="AktifMi" value="false" />
+                        <label class="form-check-label" for="yAktif">Aktif (giriş yapabilir)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#yoneticiModal").on("show.bs.modal", function (e) {
+            const d = $(e.relatedTarget).data();
+            const yeni = !d.id;
+            $("#yBaslik").text(yeni ? "Yeni Yönetici" : "Yöneticiyi Düzenle");
+            $("#yId").val(yeni ? "" : d.id);
+            $("#yAd").val(yeni ? "" : d.ad); $("#ySoyad").val(yeni ? "" : d.soyad); $("#yEmail").val(yeni ? "" : d.email);
+            $("#ySifre").val("").prop("required", yeni);
+            $("#ySifreIpucu").text(yeni ? "En az 6 karakter." : "Değiştirmek istemiyorsanız boş bırakın.");
+            $("#yAktif").prop("checked", yeni ? true : d.aktif === true);
+        });
+    </script>
+}

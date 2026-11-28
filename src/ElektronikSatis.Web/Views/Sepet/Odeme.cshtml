@@ -1,0 +1,90 @@
+@model OdemeVm
+@{
+    ViewData["Title"] = "Ödeme";
+    var s = Model.Sepet;
+}
+
+<div class="container py-4">
+    <h1 class="h2 mb-1">Teslimat Bilgileri</h1>
+    <p class="text-secondary mb-4">Siparişinizi tamamlamak için bilgilerinizi girin. Kayıtlı e-posta ile önceki bilgileriniz güncellenir.</p>
+
+    <form asp-action="Odeme" method="post" novalidate>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="kart">
+                    <div class="kart-govde">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Musteri.Ad" class="form-label">Ad</label>
+                                <input asp-for="Musteri.Ad" class="form-control" placeholder="Adınız" autocomplete="given-name" />
+                                <span asp-validation-for="Musteri.Ad" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Musteri.Soyad" class="form-label">Soyad</label>
+                                <input asp-for="Musteri.Soyad" class="form-control" placeholder="Soyadınız" autocomplete="family-name" />
+                                <span asp-validation-for="Musteri.Soyad" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Musteri.Email" class="form-label">E-posta</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input asp-for="Musteri.Email" class="form-control" placeholder="ornek@mail.com" autocomplete="email" />
+                                </div>
+                                <span asp-validation-for="Musteri.Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Musteri.Telefon" class="form-label">Telefon</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                    <input asp-for="Musteri.Telefon" class="form-control" placeholder="05xx xxx xx xx" autocomplete="tel" />
+                                </div>
+                                <span asp-validation-for="Musteri.Telefon" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Musteri.Adres" class="form-label">Teslimat Adresi</label>
+                                <textarea asp-for="Musteri.Adres" class="form-control" rows="3" placeholder="Mahalle, cadde, no, ilçe / il"></textarea>
+                                <span asp-validation-for="Musteri.Adres" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="kart mt-3">
+                    <div class="kart-govde d-flex gap-3 align-items-center">
+                        <span class="ozellik-ikon"><i class="bi bi-cash-coin"></i></span>
+                        <div>
+                            <strong class="d-block">Kapıda Ödeme</strong>
+                            <small class="text-secondary">Demo uygulamada ödeme teslimatta alınır; kart bilgisi istenmez.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="kart" style="position:sticky;top:90px">
+                    <div class="kart-govde">
+                        <h5 class="fw-bold mb-3">Siparişiniz</h5>
+                        @foreach (var satir in s.Satirlar)
+                        {
+                            <div class="d-flex gap-2 align-items-center mb-2">
+                                <partial name="_UrunGorsel" model='(satir.Urun.GorselUrl, satir.Urun.KategoriAd, satir.Urun.UrunAd, "kucuk")' />
+                                <div class="flex-grow-1 small min-w-0">
+                                    <div class="fw-semibold text-truncate">@satir.Urun.UrunAd</div>
+                                    <div class="text-secondary">@satir.Adet × @Format.Para(satir.Urun.Fiyat)</div>
+                                </div>
+                                <div class="small fw-bold text-nowrap">@Format.Para(satir.AraToplam)</div>
+                            </div>
+                        }
+                        <hr />
+                        <div class="ozet-satir"><span>Ara toplam</span><span>@Format.Para(s.AraToplam)</span></div>
+                        <div class="ozet-satir"><span>Kargo</span><span>@(s.Kargo == 0 ? "Ücretsiz" : Format.Para(s.Kargo))</span></div>
+                        <div class="ozet-toplam"><span>Toplam</span><span>@Format.Para(s.AraToplam + s.Kargo)</span></div>
+                        <button type="submit" class="btn btn-gradient btn-lg w-100 mt-4"><i class="bi bi-check2-circle me-1"></i> Siparişi Onayla</button>
+                        <a asp-action="Index" class="btn btn-link w-100 mt-1 text-decoration-none">Sepete dön</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

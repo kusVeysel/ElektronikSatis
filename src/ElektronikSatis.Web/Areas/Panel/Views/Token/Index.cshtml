@@ -1,0 +1,256 @@
+@model TokenSayfasiVm?
+@inject Microsoft.Extensions.Options.IOptions<ElektronikSatis.Business.Security.JwtAyarlari> JwtAyar
+@{
+    ViewData["Title"] = "Token & Oturum";
+    ViewData["AltBaslik"] = "Token alın, 5 dakikalık sayımı izleyin ve JWT'nin nasıl çalıştığını gerçek token üzerinden inceleyin";
+    var dakika = JwtAyar.Value.SureDakika;
+}
+
+@section Styles {
+    <style>
+        .jwt-anatomi { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.7; word-break: break-all; background: #061a26; color: #cbd5e1; border-radius: 14px; padding: 1.1rem 1.25rem; }
+        .jwt-h { color: #fb7185; } .jwt-p { color: #93c5fd; } .jwt-s { color: #67e8f9; } .jwt-nokta { color: #fff; font-weight: 700; }
+        .parca-kart { border-radius: 14px; padding: 1rem; height: 100%; border: 1px solid var(--es-border); background: var(--es-surface); }
+        .parca-kart .etiket { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .4rem; }
+        .parca-h .etiket { color: #e11d48; } .parca-p .etiket { color: #2563eb; } .parca-s .etiket { color: #0891b2; }
+        .parca-h { border-top: 4px solid #fb7185; } .parca-p { border-top: 4px solid #60a5fa; } .parca-s { border-top: 4px solid #22d3ee; }
+        .akis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; counter-reset: adim; }
+        .akis-adim { position: relative; background: var(--es-surface); border: 1px solid var(--es-border); border-radius: 14px; padding: 1rem .9rem .9rem; }
+        .akis-adim::before { counter-increment: adim; content: counter(adim); position: absolute; top: -10px; left: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--es-gradient); color: #fff; font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
+        .akis-adim .bi { font-size: 1.4rem; color: var(--es-primary); }
+        .akis-adim strong { display: block; font-size: .88rem; margin: .4rem 0 .2rem; }
+        .akis-adim small { color: var(--es-muted); font-size: .78rem; line-height: 1.35; display: block; }
+        .kod-blok { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; background: #061a26; color: #e2e8f0; border-radius: 12px; padding: 1rem; margin: 0; max-height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+        .sayac { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .senaryo-btn { text-align: left; display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; border: 1.5px solid var(--es-border); background: var(--es-surface); color: var(--es-text); border-radius: 12px; width: 100%; transition: all .15s ease; }
+        .senaryo-btn:hover { border-color: var(--es-primary); background: var(--es-hover); }
+        .senaryo-btn.aktif { border-color: var(--es-primary); background: var(--es-primary-50); }
+        .senaryo-btn .bi { font-size: 1.3rem; }
+        .senaryo-btn small { display: block; color: var(--es-muted); font-size: .78rem; }
+        .durum-kod { font-size: 1.6rem; font-weight: 800; font-family: ui-monospace, Consolas, monospace; }
+        .claim-tablo td:first-child { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; color: var(--es-primary); white-space: nowrap; }
+        .claim-tablo td { font-size: .86rem; }
+        [data-bs-theme="dark"] .parca-h .etiket { color: #fb7185; } [data-bs-theme="dark"] .parca-p .etiket { color: #93c5fd; } [data-bs-theme="dark"] .parca-s .etiket { color: #67e8f9; }
+        .token-buyuk-btn { padding: .75rem 1rem; font-size: 1rem; }
+    </style>
+}
+
+<div class="row g-3 g-xl-4">
+    <!-- Ne işe yarar -->
+    <div class="col-xl-8">
+        <div class="kart h-100">
+            <div class="kart-baslik"><h6><i class="bi bi-question-circle me-1"></i> JWT (JSON Web Token) ne işe yarar?</h6></div>
+            <div class="kart-govde">
+                <p class="mb-3">
+                    JWT, sunucunun size verdiği <strong>dijital olarak imzalanmış, süreli bir yetki kartıdır</strong>.
+                    Her istekte bu kartı gösterirsiniz; sunucu şifrenizi tekrar sormadan, sadece <strong>imzayı kontrol ederek</strong> kim olduğunuzu ve neye yetkiniz olduğunu anlar.
+                    Bu panelde giriş yapmak sadece <strong>görüntüleme</strong> izni verir; kaydetme, silme, aktif/pasif gibi <strong>işlemler için token gerekir</strong>.
+                </p>
+                <div class="row g-2 small">
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Durumsuz (stateless):</strong> sunucuda oturum tablosu tutulmaz, ölçeklemesi kolaydır.</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Değiştirilemez:</strong> içerik değişirse imza tutmaz, token reddedilir.</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Yetki taşır:</strong> rol bilgisi token'da, <code>[Authorize(Roles)]</code> buna bakar.</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Süreli:</strong> çalınsa bile belirli süre sonra işe yaramaz.</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Her istemcide çalışır:</strong> bu panel, Swagger, mobil uygulama…</div>
+                    <div class="col-sm-6"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i><strong>Şifreli değil, imzalı:</strong> içeriği herkes okuyabilir, bu yüzden şifre konmaz.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Token sayacı (üst bardaki gösterge ile senkron, site.js) -->
+    <div class="col-xl-4">
+        <div class="kart h-100">
+            <div class="kart-baslik"><h6><i class="bi bi-hourglass-split me-1"></i> Token geçerlilik süresi</h6><span class="rozet-yumusak rozet-notr" data-token-durum>Token yok</span></div>
+            <div class="kart-govde d-flex flex-column">
+                <div class="d-flex align-items-baseline gap-2">
+                    <div class="sayac" data-token-sayac>--:--</div>
+                    <span class="text-secondary small">/ @dakika.ToString("00"):00</span>
+                </div>
+                <div class="kargo-ilerleme my-3"><span data-token-bar style="width:0%"></span></div>
+                <div class="small text-secondary d-flex justify-content-between mb-3"><span>Geçen: <strong data-token-gecen>--:--</strong></span><span>Toplam: <strong>@dakika dk</strong></span></div>
+                <button type="button" class="btn btn-gradient token-buyuk-btn w-100 mt-auto" data-token-al>
+                    <i class="bi bi-key-fill me-1"></i> <span data-token-al-metin>Token al</span>
+                </button>
+                <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle"></i> Sayım, butona bastığınız an başlar. Süre dolunca sayfadan atılmazsınız; işlemler Toastr hatasıyla reddedilir, yeni token alınca sayım sıfırlanır.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Akış -->
+    <div class="col-12">
+        <div class="kart">
+            <div class="kart-baslik"><h6><i class="bi bi-diagram-3 me-1"></i> Bu projede token nasıl kullanılıyor?</h6></div>
+            <div class="kart-govde pt-4">
+                <div class="akis">
+                    <div class="akis-adim"><i class="bi bi-person-lock"></i><strong>Giriş</strong><small><code>isim</code>, <code>soyisim</code>, <code>sifre</code> + <code>AktifMi</code> kontrolü. Oturum açılır: sayfaları görebilirsiniz.</small></div>
+                    <div class="akis-adim"><i class="bi bi-key"></i><strong>Token al</strong><small>Butona basınca hesap tekrar kontrol edilir ve @dakika dakikalık sayım başlar.</small></div>
+                    <div class="akis-adim"><i class="bi bi-pen"></i><strong>İmzalama</strong><small>Kullanıcı ve rol bilgisi gizli anahtarla HS256 imzalanır.</small></div>
+                    <div class="akis-adim"><i class="bi bi-cookie"></i><strong>Saklama</strong><small>Panel: HttpOnly cookie. API: <code>Authorization: Bearer</code>.</small></div>
+                    <div class="akis-adim"><i class="bi bi-search"></i><strong>Her işlemde kontrol</strong><small>Kaydet / sil / aktif-pasif öncesi imza, süre, issuer, audience doğrulanır.</small></div>
+                    <div class="akis-adim"><i class="bi bi-hourglass-bottom"></i><strong>Süre dolunca</strong><small>İşlem yapılmaz, Toastr hatası gelir. Yeni token alınca kaldığınız yerden devam.</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yetki haritası -->
+    <div class="col-12">
+        <div class="kart tablo-kart">
+            <div class="kart-baslik">
+                <div><h6><i class="bi bi-shield-lock me-1"></i> Token ile hangi bölümde ne yapılabilir?</h6><small class="text-secondary">Aynı kurallar hem bu panelde (cookie) hem API'de (<code>Authorization: Bearer</code>) geçerlidir.</small></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern align-middle">
+                    <thead><tr><th>Bölüm</th><th>Token'sız (ziyaretçi)</th><th>Yönetici token'ı</th><th>Admin token'ı</th></tr></thead>
+                    <tbody>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-receipt me-1"></i> Siparişler</td><td class="small">Sipariş verme, kod + e-posta ile takip</td><td class="small">Listeleme, filtreleme, detay, durum değiştirme, kalem adedi düzenleme / çıkarma (stok otomatik güncellenir)</td><td class="small text-secondary">Yönetici ile aynı</td></tr>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-box-seam me-1"></i> Ürünler</td><td class="small">Sadece aktif ürünleri görme</td><td class="small">Pasifler dahil listeleme, ekleme, güncelleme, görsel yükleme, aktif/pasif, silme</td><td class="small text-secondary">Yönetici ile aynı</td></tr>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-tags me-1"></i> Kategoriler</td><td class="small">Sadece aktif kategorileri görme</td><td class="small">Ekleme, güncelleme, aktif/pasif, silme (ürünü olan kategori silinemez)</td><td class="small text-secondary">Yönetici ile aynı</td></tr>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-people me-1"></i> Müşteriler</td><td><span class="rozet-yumusak rozet-tehlike">401</span></td><td class="small">Listeleme, detay ve sipariş geçmişi, güncelleme, aktif/pasif</td><td class="small text-secondary">Yönetici ile aynı</td></tr>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</td><td><span class="rozet-yumusak rozet-tehlike">401</span></td><td class="small">Ciro, sipariş ve stok istatistikleri, grafikler</td><td class="small text-secondary">Yönetici ile aynı</td></tr>
+                        <tr><td class="fw-semibold text-nowrap"><i class="bi bi-person-badge me-1"></i> Yöneticiler</td><td><span class="rozet-yumusak rozet-tehlike">401</span></td><td><span class="rozet-yumusak rozet-uyari">403 — yetki yok</span></td><td class="small">Ekleme, güncelleme, şifre belirleme, aktif/pasif</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="kart-govde border-top small text-secondary">
+                <span class="me-3"><span class="rozet-yumusak rozet-tehlike">401</span> Kim olduğunu bilmiyorum (token yok, geçersiz ya da süresi dolmuş)</span>
+                <span><span class="rozet-yumusak rozet-uyari">403</span> Kim olduğunu biliyorum ama rolün bu işleme yetmiyor</span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model is null)
+    {
+        <div class="col-12">
+            <div class="kart">
+                <div class="bos-durum">
+                    <div class="bos-ikon"><i class="bi bi-key"></i></div>
+                    <h5 class="fw-bold">Henüz token almadınız</h5>
+                    <p class="text-secondary mb-4">Token aldığınızda anatomisini, claim'lerini ve canlı API denemesini burada görebilirsiniz.</p>
+                    <button type="button" class="btn btn-gradient px-4" data-token-al><i class="bi bi-key-fill me-1"></i> <span data-token-al-metin>Token al</span></button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Anatomi -->
+        <div class="col-12">
+            <div class="kart">
+                <div class="kart-baslik">
+                    <h6><i class="bi bi-upc-scan me-1"></i> Oturumunuzdaki token'ın anatomisi</h6>
+                    <span class="small text-secondary">@Model.ToplamUzunluk karakter · @Model.Algoritma</span>
+                </div>
+                <div class="kart-govde">
+                    <div class="jwt-anatomi mb-3"><span class="jwt-h">@Model.HeaderB64</span><span class="jwt-nokta">.</span><span class="jwt-p">@Model.PayloadB64</span><span class="jwt-nokta">.</span><span class="jwt-s">@Model.ImzaMaskeli</span></div>
+                    <div class="row g-3">
+                        <div class="col-md-4"><div class="parca-kart parca-h"><span class="etiket"><i class="bi bi-1-circle"></i> Header</span><p class="small mb-0">Token tipi ve imza algoritması (<code>@Model.Algoritma</code>). Base64Url ile kodlanmıştır, şifreli değildir.</p></div></div>
+                        <div class="col-md-4"><div class="parca-kart parca-p"><span class="etiket"><i class="bi bi-2-circle"></i> Payload</span><p class="small mb-0">Claim'ler: kullanıcı Id'si, ad, rol, geçerlilik süresi. Herkes okuyabilir; bu yüzden şifre <strong>asla</strong> konmaz.</p></div></div>
+                        <div class="col-md-4"><div class="parca-kart parca-s"><span class="etiket"><i class="bi bi-3-circle"></i> Signature</span><p class="small mb-0"><code>HMACSHA256(header.payload, gizliAnahtar)</code>. Anahtar sadece sunucuda. Tek harf değişirse imza tutmaz.</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Çözülmüş içerik -->
+        <div class="col-xl-4">
+            <div class="kart h-100">
+                <div class="kart-baslik"><h6><span class="jwt-h">●</span> Header (çözülmüş)</h6></div>
+                <div class="kart-govde"><pre class="kod-blok">@Model.HeaderJson</pre></div>
+            </div>
+        </div>
+        <div class="col-xl-8">
+            <div class="kart tablo-kart h-100">
+                <div class="kart-baslik"><h6><span class="jwt-p">●</span> Payload — claim'ler</h6></div>
+                <div class="table-responsive">
+                    <table class="table table-modern claim-tablo">
+                        <thead><tr><th>Claim</th><th>Değer</th><th>Anlamı</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Claimler)
+                            {
+                                <tr>
+                                    <td title="@c.TamAd">@c.KisaAd</td>
+                                    <td class="fw-semibold">@c.Deger</td>
+                                    <td class="text-secondary">@c.Aciklama</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canlı deneme -->
+        <div class="col-12">
+            <div class="kart">
+                <div class="kart-baslik">
+                    <div><h6><i class="bi bi-play-circle me-1"></i> Canlı deneme</h6><small class="text-secondary">Sunucu, kendi API'sine (<code>GET /api/dashboard/ben</code>) seçtiğiniz token ile gerçek bir istek atar.</small></div>
+                </div>
+                <div class="kart-govde">
+                    <div class="row g-3">
+                        <div class="col-lg-4 d-flex flex-column gap-2">
+                            <button class="senaryo-btn" data-senaryo="gecerli"><i class="bi bi-patch-check text-success"></i><span><strong>Geçerli token</strong><small>Oturumunuzdaki orijinal token</small></span></button>
+                            <button class="senaryo-btn" data-senaryo="tokensiz"><i class="bi bi-slash-circle text-secondary"></i><span><strong>Token yok</strong><small>Authorization header'ı gönderilmez</small></span></button>
+                            <button class="senaryo-btn" data-senaryo="kurcalanmis"><i class="bi bi-incognito text-danger"></i><span><strong>Kurcalanmış token</strong><small>Id 999 + rol "Admin" yapılır, imza aynı kalır</small></span></button>
+                            <button class="senaryo-btn" data-senaryo="imzasiz"><i class="bi bi-eraser text-warning"></i><span><strong>İmzası silinmiş token</strong><small>Sadece header.payload gönderilir</small></span></button>
+                        </div>
+                        <div class="col-lg-8">
+                            <div id="denemeSonuc" class="h-100">
+                                <div class="bos-durum h-100 d-grid align-content-center border rounded-4 py-4">
+                                    <div class="bos-ikon mx-auto"><i class="bi bi-hand-index"></i></div>
+                                    <p class="text-secondary mb-0">Soldan bir senaryo seçin ve sunucunun tepkisini görün.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // ---- Yeni token alınınca anatomi ve claim'ler güncellensin diye sayfa yenilenir
+            $(document).on("es:token-alindi", function (e, c) {
+                ES.sonrakiSayfadaBildir("success", c.mesaj, "Token");
+                setTimeout(() => location.reload(), 400);
+            });
+
+            // ---- Canlı deneme
+            const esc = (s) => $("<div>").text(s ?? "").html();
+            $("[data-senaryo]").on("click", function () {
+                const $b = $(this);
+                $("[data-senaryo]").removeClass("aktif");
+                $b.addClass("aktif");
+                $("#denemeSonuc").html('<div class="d-grid place-items-center py-5 text-center"><div class="spinner-border text-primary mx-auto"></div></div>');
+
+                ES.post("/Panel/Token/Dene", { senaryo: $b.data("senaryo") }).done(function (c) {
+                    if (c.hata) { ES.bildir("error", c.hata, "Token"); $("#denemeSonuc").empty(); return; }
+                    const renk = c.basarili ? "success" : "danger";
+                    $("#denemeSonuc").html(`
+                        <div class="border rounded-4 p-3 h-100">
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                                <span class="durum-kod text-${renk}">${c.durumKodu}</span>
+                                <div>
+                                    <strong>${esc(c.durumAdi)}</strong>
+                                    <div class="small text-secondary">${c.sureMs} ms</div>
+                                </div>
+                                <span class="rozet-yumusak ${c.basarili ? "rozet-basari" : "rozet-tehlike"} ms-auto">
+                                    <i class="bi ${c.basarili ? "bi-unlock" : "bi-lock"}"></i> ${c.basarili ? "Erişim verildi" : "Erişim reddedildi"}
+                                </span>
+                            </div>
+                            <div class="small text-secondary mb-1">İstek</div>
+                            <pre class="kod-blok mb-3">GET /api/dashboard/ben\nAuthorization: ${esc(c.authorizationHeader)}</pre>
+                            <div class="small text-secondary mb-1">Cevap</div>
+                            <pre class="kod-blok mb-3">${c.govde ? esc(c.govde) : "(boş gövde)"}${c.wwwAuthenticate ? "\n\nWWW-Authenticate: " + esc(c.wwwAuthenticate) : ""}</pre>
+                            <div class="alert alert-${c.basarili ? "success" : "warning"} border-0 small mb-0"><i class="bi bi-lightbulb me-1"></i>${esc(c.aciklama)}</div>
+                        </div>`);
+                    ES.bildir(c.basarili ? "success" : "warning", `${c.durumKodu} ${c.durumAdi} — ${c.aciklama}`);
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,93 @@
+@model IReadOnlyList<MusteriDto>
+@{
+    ViewData["Title"] = "Müşteriler";
+    ViewData["AltBaslik"] = $"{Model.Count} müşteri · {Model.Count(m => m.AktifMi)} aktif";
+}
+
+<div class="kart tablo-kart">
+    <form method="get" class="filtre-bar">
+        <div class="arama-kutu flex-grow-1 flex-md-grow-0">
+            <i class="bi bi-search"></i>
+            <input class="form-control" name="arama" value="@ViewData["Arama"]" placeholder="Ad, e-posta veya telefon" />
+        </div>
+        <button class="btn btn-primary"><i class="bi bi-search"></i> Ara</button>
+        @if (ViewData["Arama"] is string a && a.Length > 0) { <a asp-action="Index" class="btn btn-light">Temizle</a> }
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><div class="bos-ikon"><i class="bi bi-people"></i></div><h5>Müşteri bulunamadı</h5></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-modern mobil-kart">
+                <thead><tr><th>Müşteri</th><th>İletişim</th><th>Adres</th><th>Sipariş</th><th>Harcama</th><th>Aktif</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr class="@(m.AktifMi ? "" : "satir-pasif")">
+                            <td data-etiket="Müşteri">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar avatar-sm">@($"{m.Ad.FirstOrDefault()}{m.Soyad.FirstOrDefault()}")</span>
+                                    <span class="fw-semibold">@m.Ad @m.Soyad</span>
+                                </div>
+                            </td>
+                            <td data-etiket="İletişim"><div class="small">@m.Email</div><div class="small text-secondary">@m.Telefon</div></td>
+                            <td data-etiket="Adres" class="small text-secondary">@m.Adres</td>
+                            <td data-etiket="Sipariş">
+                                <a asp-controller="Siparisler" asp-action="Index" asp-route-Arama="@m.Email" class="rozet-yumusak rozet-mor">@m.SiparisSayisi sipariş</a>
+                            </td>
+                            <td data-etiket="Harcama" class="fw-semibold">@Format.Para(m.ToplamHarcama)</td>
+                            <td data-etiket="Aktif">
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" checked="@m.AktifMi"
+                                           data-aktiflik-url="@Url.Action("AktiflikDegistir", new { id = m.Id })" aria-label="Aktif / pasif" />
+                                </div>
+                            </td>
+                            <td data-etiket="" class="text-end">
+                                <button class="aksiyon-btn" data-bs-toggle="modal" data-bs-target="#musteriModal" title="Düzenle"
+                                        data-id="@m.Id" data-ad="@m.Ad" data-soyad="@m.Soyad" data-email="@m.Email" data-telefon="@m.Telefon" data-adres="@m.Adres">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="musteriModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Kaydet" method="post">
+            <input type="hidden" name="id" id="mId" />
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Müşteriyi Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body row g-3">
+                <div class="col-6"><label class="form-label" for="mAd">Ad</label><input class="form-control" id="mAd" name="Ad" required maxlength="100" /></div>
+                <div class="col-6"><label class="form-label" for="mSoyad">Soyad</label><input class="form-control" id="mSoyad" name="Soyad" required maxlength="100" /></div>
+                <div class="col-md-6"><label class="form-label" for="mEmail">E-posta</label><input class="form-control" id="mEmail" name="Email" type="email" required maxlength="150" /></div>
+                <div class="col-md-6"><label class="form-label" for="mTelefon">Telefon</label><input class="form-control" id="mTelefon" name="Telefon" required maxlength="20" /></div>
+                <div class="col-12"><label class="form-label" for="mAdres">Adres</label><textarea class="form-control" id="mAdres" name="Adres" rows="2" required maxlength="300"></textarea></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#musteriModal").on("show.bs.modal", function (e) {
+            const d = $(e.relatedTarget).data();
+            $("#mId").val(d.id); $("#mAd").val(d.ad); $("#mSoyad").val(d.soyad);
+            $("#mEmail").val(d.email); $("#mTelefon").val(d.telefon); $("#mAdres").val(d.adres);
+        });
+    </script>
+}

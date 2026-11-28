@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img">
+<defs>
+  <radialGradient id="bgu24" cx="30%" cy="22%" r="95%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eff5f8"/><stop offset="1" stop-color="#d6e4eb"/>
+  </radialGradient>
+  <radialGradient id="golgeu24" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="parlau24" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bgu24)"/>
+<ellipse cx="300" cy="528" rx="210" ry="26" fill="url(#golgeu24)"/>
+
+<g transform="rotate(-8 300 300)">
+  <rect x="190" y="110" width="220" height="390" rx="34" fill="#1f2937"/>
+  <rect x="190" y="110" width="220" height="390" rx="34" fill="url(#parlau24)" opacity=".5"/>
+  <rect x="222" y="160" width="156" height="104" rx="14" fill="#020617"/>
+  <text x="300" y="212" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="40" font-weight="800" fill="#22d3ee">86%</text>
+  <text x="300" y="246" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="18" fill="#94a3b8">IN 140W</text>
+  <rect x="236" y="96" width="34" height="18" rx="6" fill="#0f172a"/><rect x="284" y="96" width="34" height="18" rx="6" fill="#0f172a"/><rect x="332" y="96" width="34" height="18" rx="6" fill="#0f172a"/>
+  <rect x="270" y="420" width="60" height="10" rx="5" fill="#374151"/>
+</g>
+</svg>

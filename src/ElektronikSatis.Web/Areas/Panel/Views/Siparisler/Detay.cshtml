@@ -1,0 +1,158 @@
+@model SiparisDetayDto
+@{
+    ViewData["Title"] = $"Sipariş #{Model.SiparisKodu}";
+    ViewData["AltBaslik"] = $"{Format.TarihSaat(Model.SiparisTarihi)} tarihinde oluşturuldu";
+    var m = Model.Musteri;
+}
+
+@section UstAksiyonlar {
+    <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Siparişler</span></a>
+}
+
+<form asp-action="Guncelle" asp-route-id="@Model.Id" method="post" id="siparisForm"
+      data-onay="Yapılan değişiklikler kaydedilecek ve stoklar buna göre güncellenecek." data-onay-baslik="Sipariş güncellensin mi?"
+      data-onay-buton="Kaydet" data-onay-ikon="bi-save">
+    <div class="row g-3 g-xl-4">
+        <div class="col-xl-8">
+            <div class="kart mb-3 mb-xl-4">
+                <div class="kart-baslik">
+                    <h6><i class="bi bi-flag me-1"></i> Sipariş Durumu</h6>
+                    <span class="durum-rozet @Format.DurumRozeti(Model.SiparisDurumu)"><i class="bi @Format.DurumIkonu(Model.SiparisDurumu)"></i> @SiparisDurumlari.GorunenAd(Model.SiparisDurumu)</span>
+                </div>
+                <div class="kart-govde">
+                    @if (Model.KapaliMi)
+                    {
+                        <div class="alert alert-light border mb-3 small"><i class="bi bi-lock me-1"></i> Bu sipariş @SiparisDurumlari.GorunenAd(Model.SiparisDurumu).ToLower() durumunda olduğu için artık düzenlenemez.</div>
+                    }
+                    <div class="durum-secenek">
+                        @foreach (var d in SiparisDurumlari.Tumu)
+                        {
+                            <input type="radio" name="SiparisDurumu" id="durum-@d" value="@d" checked="@(d == Model.SiparisDurumu)" disabled="@Model.KapaliMi" />
+                            <label for="durum-@d"><i class="bi @Format.DurumIkonu(d)"></i>@SiparisDurumlari.GorunenAd(d)</label>
+                        }
+                    </div>
+                    @if (!Model.KapaliMi)
+                    {
+                        <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle"></i> "İptal" seçildiğinde ürün stokları otomatik iade edilir. Tamamlanan / iptal edilen siparişler kilitlenir.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="kart tablo-kart">
+                <div class="kart-baslik">
+                    <h6><i class="bi bi-box-seam me-1"></i> Sipariş Kalemleri</h6>
+                    @if (Model.KalemDuzenlenebilirMi)
+                    {
+                        <span class="small text-secondary">Adetleri düzenleyebilirsiniz (0 = çıkar)</span>
+                    }
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern mobil-kart">
+                        <thead><tr><th>Ürün</th><th>Birim Fiyat</th><th style="width:150px">Adet</th><th class="text-end">Ara Toplam</th></tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Kalemler.Count; i++)
+                            {
+                                var k = Model.Kalemler[i];
+                                <tr>
+                                    <td data-etiket="Ürün">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <partial name="_UrunGorsel" model='(k.GorselUrl, k.KategoriAd, k.UrunAd, "kucuk")' />
+                                            <div class="min-w-0 text-start">
+                                                <div class="fw-semibold">@k.UrunAd</div>
+                                                <small class="text-secondary">@k.Marka</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-etiket="Birim">@Format.Para(k.BirimFiyat)</td>
+                                    <td data-etiket="Adet">
+                                        <input type="hidden" name="Kalemler[@i].DetayId" value="@k.Id" />
+                                        @if (Model.KalemDuzenlenebilirMi)
+                                        {
+                                            <div class="adet-secici kucuk">
+                                                <button type="button" data-adet-degistir="-1" aria-label="Azalt"><i class="bi bi-dash"></i></button>
+                                                <input type="number" name="Kalemler[@i].Adet" value="@k.Adet" min="0" max="100" data-birim="@k.BirimFiyat.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Adet" />
+                                                <button type="button" data-adet-degistir="1" aria-label="Arttır"><i class="bi bi-plus"></i></button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <input type="hidden" name="Kalemler[@i].Adet" value="@k.Adet" />
+                                            <strong>@k.Adet</strong>
+                                        }
+                                    </td>
+                                    <td data-etiket="Ara toplam" class="text-end fw-semibold" data-ara-toplam>@Format.Para(k.AraToplam)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="kart-govde border-top d-flex justify-content-between align-items-center">
+                    <span class="text-secondary">Genel Toplam</span>
+                    <span class="fs-4 fw-bold" data-genel-toplam>@Format.Para(Model.ToplamTutar)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="kart mb-3 mb-xl-4">
+                <div class="kart-baslik"><h6><i class="bi bi-person me-1"></i> Müşteri</h6>
+                    <span class="rozet-yumusak @(m.AktifMi ? "rozet-basari" : "rozet-tehlike")">@(m.AktifMi ? "Aktif" : "Pasif")</span>
+                </div>
+                <div class="kart-govde">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="avatar">@($"{m.Ad.FirstOrDefault()}{m.Soyad.FirstOrDefault()}")</span>
+                        <div><div class="fw-bold">@m.Ad @m.Soyad</div><small class="text-secondary">@m.SiparisSayisi sipariş · @Format.ParaKisa(m.ToplamHarcama)</small></div>
+                    </div>
+                    <div class="bilgi-satir"><i class="bi bi-envelope"></i><a href="mailto:@m.Email">@m.Email</a></div>
+                    <div class="bilgi-satir"><i class="bi bi-telephone"></i><a href="tel:@m.Telefon">@m.Telefon</a></div>
+                    <div class="bilgi-satir"><i class="bi bi-geo-alt"></i><span>@m.Adres</span></div>
+                </div>
+            </div>
+
+            <div class="kart mb-3 mb-xl-4">
+                <div class="kart-baslik"><h6><i class="bi bi-clock-history me-1"></i> Geçmiş</h6></div>
+                <div class="kart-govde">
+                    <ul class="zaman-cizgisi">
+                        <li><strong class="d-block">Sipariş oluşturuldu</strong><small class="text-secondary">@Format.TarihSaat(Model.SiparisTarihi)</small></li>
+                        @if (Model.GuncellenmeTarihi.HasValue)
+                        {
+                            <li>
+                                <strong class="d-block">Son güncelleme · @SiparisDurumlari.GorunenAd(Model.SiparisDurumu)</strong>
+                                <small class="text-secondary">@Format.TarihSaat(Model.GuncellenmeTarihi) @(Model.DuzenleyenYonetici is null ? "" : $"· {Model.DuzenleyenYonetici}")</small>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            @if (!Model.KapaliMi)
+            {
+                <div class="d-grid gap-2" style="position:sticky;top:90px">
+                    <button type="submit" class="btn btn-gradient btn-lg"><i class="bi bi-save me-1"></i> Değişiklikleri Kaydet</button>
+                    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-light">Değişiklikleri geri al</a>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Adet değiştikçe ara toplam ve genel toplamı canlı hesapla
+        (function () {
+            const para = (n) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(n);
+            function hesapla() {
+                let toplam = 0;
+                $("#siparisForm tbody tr").each(function () {
+                    const $i = $(this).find("input[type=number]");
+                    if (!$i.length) return;
+                    const ara = (parseInt($i.val(), 10) || 0) * parseFloat($i.data("birim"));
+                    toplam += ara;
+                    $(this).find("[data-ara-toplam]").text(para(ara)).toggleClass("text-decoration-line-through text-secondary", ara === 0);
+                });
+                if ($("#siparisForm input[type=number]").length) $("[data-genel-toplam]").text(para(toplam));
+            }
+            $(document).on("change input", "#siparisForm input[type=number]", hesapla);
+        })();
+    </script>
+}

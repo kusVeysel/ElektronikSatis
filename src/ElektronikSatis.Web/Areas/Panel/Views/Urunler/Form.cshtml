@@ -1,0 +1,99 @@
+@model UrunFormVm
+@{
+    ViewData["Title"] = Model.YeniMi ? "Yeni Ürün" : "Ürünü Düzenle";
+    ViewData["AltBaslik"] = Model.YeniMi ? "Kataloğa yeni bir ürün ekleyin" : Model.Urun.UrunAd;
+    var seciliKategori = Model.Kategoriler.FirstOrDefault(k => k.Id == Model.Urun.KategoriId)?.KategoriAd;
+}
+
+@section UstAksiyonlar {
+    <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Ürünler</span></a>
+}
+
+<form asp-action="@(Model.YeniMi ? "Ekle" : "Duzenle")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
+    <div class="row g-3 g-xl-4">
+        <div class="col-xl-8">
+            <div class="kart">
+                <div class="kart-baslik"><h6>Ürün Bilgileri</h6></div>
+                <div class="kart-govde">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Urun.UrunAd" class="form-label"></label>
+                            <input asp-for="Urun.UrunAd" class="form-control" placeholder="Örn. iPhone 16 Pro 256 GB" />
+                            <span asp-validation-for="Urun.UrunAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Urun.KategoriId" class="form-label"></label>
+                            <select asp-for="Urun.KategoriId" class="form-select">
+                                <option value="0">Kategori seçin...</option>
+                                @foreach (var k in Model.Kategoriler)
+                                {
+                                    <option value="@k.Id">@k.KategoriAd@(k.AktifMi ? "" : " (pasif)")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Urun.KategoriId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label asp-for="Urun.Marka" class="form-label"></label>
+                            <input asp-for="Urun.Marka" class="form-control" placeholder="Apple" />
+                            <span asp-validation-for="Urun.Marka" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label asp-for="Urun.Model" class="form-label"></label>
+                            <input asp-for="Urun.Model" class="form-control" placeholder="A3293" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Urun.Fiyat" class="form-label">Fiyat (₺)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₺</span>
+                                <input asp-for="Urun.Fiyat" type="number" step="0.01" min="0" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Urun.Fiyat" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Urun.StokAdedi" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Urun.StokAdedi" type="number" min="0" class="form-control" />
+                                <span class="input-group-text">adet</span>
+                            </div>
+                            <span asp-validation-for="Urun.StokAdedi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Urun.Aciklama" class="form-label"></label>
+                            <textarea asp-for="Urun.Aciklama" class="form-control" rows="5" placeholder="Ürünün öne çıkan özellikleri..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="kart mb-3">
+                <div class="kart-baslik"><h6>Görsel</h6></div>
+                <div class="kart-govde">
+                    <div class="gorsel-alan">
+                        <div class="onizleme" id="onizleme">
+                            <partial name="_UrunGorsel" model="(Model.Urun.GorselUrl, seciliKategori, Model.Urun.UrunAd, string.Empty)" />
+                        </div>
+                        <label class="btn btn-light btn-sm w-100 mb-2" for="gorselDosya"><i class="bi bi-upload me-1"></i> Görsel yükle</label>
+                        <input asp-for="Gorsel" type="file" id="gorselDosya" class="d-none" accept=".jpg,.jpeg,.png,.webp" data-gorsel-onizleme="#onizleme" />
+                        <small class="text-secondary d-block">JPG, PNG, WEBP · En fazla 2 MB</small>
+                    </div>
+                    <label asp-for="Urun.GorselUrl" class="form-label mt-3">veya Görsel URL</label>
+                    <input asp-for="Urun.GorselUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="Urun.GorselUrl" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="kart mb-3">
+                <div class="kart-govde">
+                    <div class="form-check form-switch d-flex justify-content-between align-items-center p-0">
+                        <label class="form-check-label fw-semibold" for="Urun_AktifMi">Satışta (Aktif)<small class="d-block text-secondary fw-normal">Pasif ürünler mağazada görünmez</small></label>
+                        <input asp-for="Urun.AktifMi" class="form-check-input ms-0" type="checkbox" role="switch" />
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-gradient btn-lg w-100"><i class="bi bi-save me-1"></i> @(Model.YeniMi ? "Ürünü Ekle" : "Değişiklikleri Kaydet")</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

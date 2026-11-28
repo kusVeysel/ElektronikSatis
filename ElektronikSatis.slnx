@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ElektronikSatis.Business/ElektronikSatis.Business.csproj" />
+    <Project Path="src/ElektronikSatis.DataAccess/ElektronikSatis.DataAccess.csproj" />
+    <Project Path="src/ElektronikSatis.Entities/ElektronikSatis.Entities.csproj" />
+    <Project Path="src/ElektronikSatis.Web/ElektronikSatis.Web.csproj" />
+  </Folder>
+</Solution>

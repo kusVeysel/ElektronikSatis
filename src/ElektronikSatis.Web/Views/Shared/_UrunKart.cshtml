@@ -1,0 +1,26 @@
+@model UrunListeDto
+<article class="urun-kart">
+    @if (Model.StokAdedi == 0)
+    {
+        <span class="stok-etiket rozet-yumusak rozet-tehlike">Tükendi</span>
+    }
+    else if (Model.StokAdedi <= 5)
+    {
+        <span class="stok-etiket rozet-yumusak rozet-uyari"><i class="bi bi-fire"></i> Son @Model.StokAdedi ürün</span>
+    }
+    <partial name="_UrunGorsel" model="(Model.GorselUrl, Model.KategoriAd, Model.UrunAd, string.Empty)" />
+    <div class="urun-kart-govde">
+        <span class="marka-etiket">@Model.Marka</span>
+        <h3><a class="kapla text-reset" asp-controller="Magaza" asp-action="Urun" asp-route-id="@Model.Id">@Model.UrunAd</a></h3>
+        <div class="d-flex align-items-center justify-content-between mt-auto">
+            <span class="fiyat">@Format.Para(Model.Fiyat)</span>
+            @if (Model.StokAdedi > 0)
+            {
+                <button type="button" class="btn btn-primary sepet-btn" data-sepete-ekle="@Model.Id"
+                        data-bs-toggle="tooltip" data-bs-title="Sepete ekle" aria-label="Sepete ekle">
+                    <i class="bi bi-bag-plus"></i>
+                </button>
+            }
+        </div>
+    </div>
+</article>

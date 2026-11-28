@@ -1,0 +1,19 @@
+@* Ortak scriptler + TempData'daki Toastr bildirimlerinin gösterimi *@
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@{
+    var bildirimler = TempData.BildirimleriAl();
+}
+@if (bildirimler.Count > 0)
+{
+    <script>
+        $(function () {
+            @foreach (var b in bildirimler)
+            {
+                @:ES.bildir(@Json.Serialize(b.Tur), @Json.Serialize(b.Mesaj), @Json.Serialize(b.Baslik));
+            }
+        });
+    </script>
+}
