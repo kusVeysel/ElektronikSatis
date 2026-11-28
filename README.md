@@ -125,7 +125,7 @@ dotnet ef database drop -f -p src/ElektronikSatis.DataAccess -s src/ElektronikSa
 
 | Tür | Giriş bilgisi | Şifre | Not |
 |---|---|---|---|
-| Yönetici | Ad: `Ahmet` · Soyad: `Yılmaz` | `Yonetici123!` | Aktif |
+| Yönetici | Ad: `Veysel` · Soyad: `Kuş` | `Yonetici123!` | Aktif |
 | Yönetici | Ad: `Zeynep` · Soyad: `Kaya` | `Yonetici123!` | Aktif |
 | Yönetici | Ad: `Mehmet` · Soyad: `Demir` | `Yonetici123!` | **Pasif** → giriş reddedilir |
 | Admin | Kullanıcı adı: `admin` | `Admin123!` | Yöneticileri de yönetebilir |
@@ -193,10 +193,10 @@ sequenceDiagram
 | Claim | Örnek | Açıklama |
 |---|---|---|
 | `sub`, `nameidentifier` | `1` | Kullanıcı Id'si |
-| `name`, `givenname`, `surname` | `Ahmet Yılmaz` | Ad soyad |
+| `name`, `givenname`, `surname` | `Veysel Kuş` | Ad soyad |
 | `role` | `Yonetici` / `Admin` | `[Authorize(Roles = …)]` buna bakar |
 | `kullanici_turu` | `Yonetici` / `Admin` | Uygulamaya özel; token–oturum eşleşmesinde kullanılır |
-| `emailaddress` | `ahmet.yilmaz@…` | Yalnızca yöneticilerde |
+| `emailaddress` | `veysel.kus@…` | Yalnızca yöneticilerde |
 | `jti` | GUID | Her token'a özel kimlik |
 | `nbf`, `exp` | Unix zamanı | Geçerlilik aralığı |
 | `iss`, `aud` | `ElektronikSatis`, `ElektronikSatis.Panel` | Doğrulanır |
@@ -223,7 +223,7 @@ Token **şifreli değil, imzalıdır**: içeriğini herkes okuyabilir, bu yüzde
 Oturum süresi (8 saat) `Infrastructure/WebServiceExtensions.cs` içindeki `AddCookie` ayarındadır.
 
 ### Swagger ile token kullanımı
-1. `POST /api/auth/yonetici-giris` → **Try it out** → `{"isim":"Ahmet","soyisim":"Yılmaz","sifre":"Yonetici123!"}` → **Execute**
+1. `POST /api/auth/yonetici-giris` → **Try it out** → `{"isim":"Veysel","soyisim":"Kuş","sifre":"Yonetici123!"}` → **Execute**
 2. Cevaptaki `veri.token` değerini kopyalayın
 3. Sağ üstteki **Authorize** → değeri yapıştırın (`Bearer ` öneki yazmadan) → **Authorize**
 4. Kontrol: `GET /api/dashboard/ben` → 200 ve adınız görünmeli
@@ -543,7 +543,7 @@ Tüm cevaplar aynı zarfla döner:
 ```bash
 curl -X POST http://localhost:5091/api/auth/yonetici-giris \
   -H "Content-Type: application/json" \
-  -d '{"isim":"Ahmet","soyisim":"Yılmaz","sifre":"Yonetici123!"}'
+  -d '{"isim":"Veysel","soyisim":"Kuş","sifre":"Yonetici123!"}'
 
 curl -X PATCH http://localhost:5091/api/siparisler/1/durum \
   -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" \

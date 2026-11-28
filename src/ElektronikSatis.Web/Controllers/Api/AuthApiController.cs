@@ -16,7 +16,7 @@ public class AuthApiController(IAuthService authService) : ApiControllerBase
     /// Örnek istek:
     ///
     ///     POST /api/auth/yonetici-giris
-    ///     { "isim": "Ahmet", "soyisim": "Yılmaz", "sifre": "Yonetici123!" }
+    ///     { "isim": "Veysel", "soyisim": "Kuş", "sifre": "Yonetici123!" }
     ///
     /// </remarks>
     /// <response code="200">Token üretildi.</response>

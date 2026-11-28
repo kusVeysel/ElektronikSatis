@@ -33,7 +33,7 @@ public class VeriTohumlayici(ElektronikDbContext db, ISifreHasher hasher, ILogge
 
         var yoneticiler = new List<Yonetici>
         {
-            new() { RolId = yoneticiRol.Id, Ad = "Ahmet", Soyad = "Yılmaz", Email = "ahmet.yilmaz@elektronik.com", SifreHash = hasher.Hashle("Yonetici123!"), AktifMi = true, OlusturulmaTarihi = DateTime.Now.AddMonths(-6) },
+            new() { RolId = yoneticiRol.Id, Ad = "Veysel", Soyad = "Kuş", Email = "veysel.kus@elektronik.com", SifreHash = hasher.Hashle("Yonetici123!"), AktifMi = true, OlusturulmaTarihi = DateTime.Now.AddMonths(-6) },
             new() { RolId = yoneticiRol.Id, Ad = "Zeynep", Soyad = "Kaya", Email = "zeynep.kaya@elektronik.com", SifreHash = hasher.Hashle("Yonetici123!"), AktifMi = true, OlusturulmaTarihi = DateTime.Now.AddMonths(-3) },
             new() { RolId = yoneticiRol.Id, Ad = "Mehmet", Soyad = "Demir", Email = "mehmet.demir@elektronik.com", SifreHash = hasher.Hashle("Yonetici123!"), AktifMi = false, OlusturulmaTarihi = DateTime.Now.AddMonths(-8) }
         };
