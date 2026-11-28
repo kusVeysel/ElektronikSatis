@@ -13,6 +13,8 @@ REST API, gece/gündüz modu ve canlı token sayacı içeren uçtan uca bir e-ti
 ![JWT](https://img.shields.io/badge/Auth-JWT%20(5%20dk)-000000?logo=jsonwebtokens)
 ![Swagger](https://img.shields.io/badge/API-Swagger-85EA2D?logo=swagger&logoColor=black)
 ![Bootstrap](https://img.shields.io/badge/UI-Bootstrap%205.3-0891B2?logo=bootstrap&logoColor=white)
+![Claude](https://img.shields.io/badge/AI-Claude-D97757?logo=anthropic&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Gemini-4285F4?logo=googlegemini&logoColor=white)
 
 <img src="docs/screenshots/panel-dashboard.png" alt="Yönetim paneli" width="900" />
 
@@ -22,20 +24,21 @@ REST API, gece/gündüz modu ve canlı token sayacı içeren uçtan uca bir e-ti
 
 ## 📌 İçindekiler
 1. [Özellikler](#-özellikler)
-2. [Hızlı Başlangıç](#-hızlı-başlangıç)
-3. [Demo Hesaplar](#-demo-hesaplar)
-4. [Kimlik Doğrulama ve Token Mantığı](#-kimlik-doğrulama-ve-token-mantığı)
-5. [Toastr Bildirim Sistemi](#-toastr-bildirim-sistemi)
-6. [Tema: Turkuaz Palet ve Gece Modu](#-tema-turkuaz-palet-ve-gece-modu)
-7. [Ürün Görselleri](#-ürün-görselleri)
-8. [Mimari](#-mimari)
-9. [Dosya Rehberi](#-dosya-rehberi)
-10. [Veritabanı](#-veritabanı)
-11. [İş Kuralları](#-iş-kuralları)
-12. [API Uç Noktaları](#-api-uç-noktaları)
-13. [Ekran Görüntüleri](#-ekran-görüntüleri)
-14. [Güvenlik](#-güvenlik)
-15. [Sorun Giderme](#-sorun-giderme)
+2. [Kullanılan Teknolojiler ve Araçlar](#-kullanılan-teknolojiler-ve-araçlar)
+3. [Hızlı Başlangıç](#-hızlı-başlangıç)
+4. [Demo Hesaplar](#-demo-hesaplar)
+5. [Kimlik Doğrulama ve Token Mantığı](#-kimlik-doğrulama-ve-token-mantığı)
+6. [Toastr Bildirim Sistemi](#-toastr-bildirim-sistemi)
+7. [Tema: Turkuaz Palet ve Gece Modu](#-tema-turkuaz-palet-ve-gece-modu)
+8. [Ürün Görselleri](#-ürün-görselleri)
+9. [Mimari](#-mimari)
+10. [Dosya Rehberi](#-dosya-rehberi)
+11. [Veritabanı](#-veritabanı)
+12. [İş Kuralları](#-iş-kuralları)
+13. [API Uç Noktaları](#-api-uç-noktaları)
+14. [Ekran Görüntüleri](#-ekran-görüntüleri)
+15. [Güvenlik](#-güvenlik)
+16. [Sorun Giderme](#-sorun-giderme)
 
 ---
 
@@ -64,6 +67,21 @@ REST API, gece/gündüz modu ve canlı token sayacı içeren uçtan uca bir e-ti
 ### 🔌 Web API
 - RESTful uç noktalar, standart `ApiCevap` zarfı, anlamlı durum kodları (`200/201/400/401/403/404/422`)
 - **Swagger UI** + Bearer "Authorize" desteği, XML yorumlarından açıklamalar
+
+---
+
+## 🧰 Kullanılan Teknolojiler ve Araçlar
+
+| Alan | Teknoloji / Araç |
+|---|---|
+| **Backend** | .NET 11, ASP.NET Core MVC, ASP.NET Core Web API |
+| **Veri erişimi** | Entity Framework Core 11 (Code-First, Fluent API, Migrations), Generic Repository + Unit of Work |
+| **Veritabanı** | SQL Server Express |
+| **Kimlik doğrulama** | JWT (HS256, 5 dk), Cookie Authentication, PBKDF2-SHA256 şifre hashleme |
+| **API dokümantasyonu** | Swagger / OpenAPI (Swashbuckle) |
+| **Arayüz** | Razor Views, Bootstrap 5.3, Bootstrap Icons, jQuery, Toastr, Chart.js |
+| **Araçlar** | Visual Studio / VS Code, Git, Python (ürün SVG görsel üreticisi), Mermaid (diyagramlar) |
+| **Yapay zekâ asistanları** | **Claude** (Anthropic) ve **Gemini** (Google): kod geliştirme, hata ayıklama ve dokümantasyon sürecinde yardımcı olarak kullanılmıştır |
 
 ---
 
@@ -112,6 +130,7 @@ dotnet ef database drop -f -p src/ElektronikSatis.DataAccess -s src/ElektronikSa
 | Yönetici | Ad: `Mehmet` · Soyad: `Demir` | `Yonetici123!` | **Pasif** → giriş reddedilir |
 | Admin | Kullanıcı adı: `admin` | `Admin123!` | Yöneticileri de yönetebilir |
 
+>[!INFO]
 > Panele girdikten sonra işlem yapmak için üst bardaki **Token al** butonuna basın.
 
 ---
@@ -162,7 +181,8 @@ sequenceDiagram
 | Başka kullanıcının token'ı | `401` + *"Token başka bir kullanıcıya ait…"* | Aynı sayfaya döner + hata toast | ✅ Serbest |
 | Oturum (8 saat) bitti | `401` → giriş sayfasına yönlendirme | Giriş sayfası | Giriş sayfası |
 
-> ⚠️ Süresi dolmuş token ile gönderilen normal formlarda girilen veriler kaybolur. Uzun formlardan önce sayaca göz atın.
+>[!WARNING]
+> Süresi dolmuş token ile gönderilen normal formlarda girilen veriler kaybolur. Uzun formlardan önce sayaca göz atın.
 
 - Süre dolduğu an üst bardaki gösterge kırmızıya döner ve bir kez *"Token süresi doldu"* hatası gösterilir.
 - **Token al / Yenile** sayacı sıfırlar (05:00), işlemler kaldığı yerden devam eder. Şifre tekrar sorulmaz, ancak hesabın hâlâ aktif olduğu veritabanından kontrol edilir. Pasif yapılmış bir kullanıcı token alamaz ve oturumu kapatılır.
@@ -219,9 +239,9 @@ Oturum süresi (8 saat) `Infrastructure/WebServiceExtensions.cs` içindeki `AddC
 
 | Bölüm | Token'sız | Yönetici | Admin |
 |---|---|---|---|
-| Siparişler | Sipariş verme, takip | Listeleme, detay, durum, kalem düzenleme | Aynı |
-| Ürünler / Kategoriler | Aktif olanları görme | Tam yönetim | Aynı |
-| Müşteriler, Dashboard | 401 | Tam erişim | Aynı |
+| Siparişler | Sipariş verme, takip | Listeleme, detay, durum, kalem düzenleme | Yönetici ile aynı |
+| Ürünler / Kategoriler | Aktif olanları görme | Tam yönetim | Yönetici ile aynı |
+| Müşteriler, Dashboard | 401 | Tam erişim | Yönetici ile aynı |
 | Yöneticiler | 401 | **403** | Tam yönetim |
 
 ---
@@ -585,6 +605,4 @@ curl -X PATCH http://localhost:5091/api/siparisler/1/durum \
 
 ---
 
-<div align="center">
-Portfolyo projesi olarak geliştirilmiştir.
-</div>
+**Veysel KUŞ**
